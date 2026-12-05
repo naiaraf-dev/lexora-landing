@@ -39,6 +39,13 @@
     0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
     40% { opacity: 1; transform: translateY(-2px); }
   }
+
+  /* Filas que entran al cambiar el filtro del log */
+  --animate-aparecer: aparecer 400ms ease-out;
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(3px); }
+  }
 }
 
 /* Escena fija con el scroll: solo desktop con mouse y sin reduced-motion (igual que MQ_SCROLL_FX en src/lib/useScrollFx.ts) */

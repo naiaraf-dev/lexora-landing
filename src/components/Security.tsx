@@ -2,27 +2,27 @@
 
 import { AnimatePresence, motion } from 'motion/react'
 import { Download, KeyRound } from 'lucide-react'
-import { logSeguridad, seguridad } from '@/lib/data'
+import { eventosLog, seguridad, type EventoLog } from '@/lib/data'
 import { useCiclo } from '@/lib/useCiclo'
 import { Reveal, SectionHeader, trackSpotlight } from './ui'
 
-type Accion = (typeof logSeguridad)[number]['accion']
-
 // mismos colores que las acciones en la pantalla del log de Lexora
-const color: Record<Accion, string> = {
+const color: Record<EventoLog['accion'], string> = {
   Alta: 'bg-emerald-400/10 text-emerald-300',
   Edición: 'bg-brand-400/10 text-brand-300',
   Eliminación: 'bg-rose-400/10 text-rose-300',
 }
 
-const hora = (min: number) => (min <= 1 ? 'recién' : `hace ${min} min`)
-
-// un paso por evento: entra uno nuevo cada 2,6 s, solo con el log en pantalla y sin reduced motion
-const DUR_LOG = logSeguridad.map(() => 2600)
+const VISIBLES = 5
+// eventosLog va del más nuevo al más viejo; la animación los hace entrar en orden cronológico
+// (cada uno nuevo arriba) hasta llegar al más reciente, que es el estado final con reduced motion
+const POSICIONES = eventosLog.length - VISIBLES + 1
+const DUR_LOG = Array.from({ length: POSICIONES }, (_, k) => (k === POSICIONES - 1 ? 5200 : 2600))
 
 function AuditLog() {
-  const { ref, paso: inicio } = useCiclo<HTMLDivElement>(DUR_LOG, 0)
-  const visibles = Array.from({ length: 5 }, (_, k) => ({ ...logSeguridad[(inicio + k) % logSeguridad.length], key: inicio + k, min: k * 6 + 1 }))
+  const { ref, paso } = useCiclo<HTMLDivElement>(DUR_LOG, POSICIONES - 1)
+  const desde = POSICIONES - 1 - paso
+  const visibles = eventosLog.slice(desde, desde + VISIBLES)
 
   return (
     <div ref={ref} className="rounded-2xl border border-white/10 bg-ink-900/80 p-2 shadow-2xl shadow-black/40">
@@ -42,7 +42,7 @@ function AuditLog() {
         <AnimatePresence initial={false} mode="popLayout">
           {visibles.map((e) => (
             <motion.li
-              key={e.key}
+              key={e.fecha + e.hora + e.descripcion}
               layout
               initial={{ opacity: 0, y: -16, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -57,7 +57,11 @@ function AuditLog() {
                   {e.usuario} · {e.modulo} · IP {e.ip}
                 </p>
               </div>
-              <span className="hidden text-xs tabular-nums text-slate-500 sm:block">{hora(e.min)}</span>
+              <span className="hidden text-right text-xs leading-snug tabular-nums text-slate-500 sm:block">
+                {e.fecha.slice(0, 5)}
+                <br />
+                {e.hora}
+              </span>
             </motion.li>
           ))}
         </AnimatePresence>

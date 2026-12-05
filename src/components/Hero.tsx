@@ -4,14 +4,14 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform, type Motion
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { ArrowRight, Bot, Layers, Play, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { BrowserFrame } from './ui'
-import { demos } from '@/lib/data'
+import { chipsHero, demos } from '@/lib/data'
 import { useScrollFx } from '@/lib/useScrollFx'
 
 // dy: cuánto se desplaza cada mensaje respecto del mockup al recorrer el hero (parallax, en px)
 const chips = [
-  { icono: Layers, texto: 'Expediente agrupado en su causa', pos: 'left-[-1.5rem] top-[18%]', delay: 0.9, dy: -56 },
-  { icono: Bot, texto: 'Litis respondió con 3 enlaces', pos: 'right-[-1.5rem] top-[42%]', delay: 1.1, dy: 40 },
-  { icono: ShieldCheck, texto: 'Edición de expediente en el log', pos: 'left-[8%] bottom-[-1.25rem]', delay: 1.3, dy: -24 },
+  { icono: Layers, texto: chipsHero.causa, pos: 'left-[-1.5rem] top-[18%]', delay: 0.9, dy: -56 },
+  { icono: Bot, texto: chipsHero.litis, pos: 'right-[-1.5rem] top-[42%]', delay: 1.1, dy: 40 },
+  { icono: ShieldCheck, texto: chipsHero.log, pos: 'left-[8%] bottom-[-1.25rem]', delay: 1.3, dy: -24 },
 ]
 
 const INCLINACION_MAX = 6 // grados
