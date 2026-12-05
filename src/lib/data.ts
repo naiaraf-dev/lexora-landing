@@ -147,7 +147,14 @@ export const modulos: Modulo[] = [
   },
   { icono: History, titulo: 'Novedades', texto: 'Cada movimiento de la causa, registrado con su fecha.', demo: 'expediente' },
   { icono: CalendarDays, titulo: 'Agenda', texto: 'Las tareas con vencimiento pasan a tu agenda personal.', demo: 'estados-tareas' },
-  { icono: ScrollText, titulo: 'Log de seguridad', texto: 'Altas, bajas y cambios: quién, qué y cuándo. Exportable.', grande: true, anim: 'log' },
+  {
+    icono: ScrollText,
+    titulo: 'Log de seguridad',
+    texto:
+      'Altas, ediciones y bajas de clientes y expedientes, y altas y ediciones de previsiones: quién, cuándo y desde qué IP. Exportable a Excel.',
+    grande: true,
+    anim: 'log',
+  },
 ]
 
 export const problema = [
@@ -172,7 +179,8 @@ export const seguridad: { icono: LucideIcon; titulo: string; texto: string; chip
   {
     icono: ShieldCheck,
     titulo: 'Log de auditoría',
-    texto: 'Altas, bajas y cambios registrados: quién, qué y cuándo. Exportable.',
+    texto:
+      'Registra altas, ediciones y bajas de clientes y expedientes, y altas y ediciones de previsiones, con usuario, IP, fecha y hora. Exportable a Excel.',
   },
 ]
 
@@ -300,3 +308,64 @@ export const animModulos = {
     { accion: 'Eliminación', modulo: 'Clientes', descripcion: 'Dio de baja al cliente Duarte, Elena', usuario: 'L. Paz', hora: '16:05' },
   ],
 } as const
+
+/* Sección "Preguntas frecuentes". Las respuestas se verificaron contra el código de Lexora. */
+export const faq = {
+  titulo: 'Preguntas frecuentes',
+  bajada: { texto: '¿Te queda alguna duda?', enlace: 'Escribinos y la vemos en la demo.', href: '#contacto' },
+  preguntas: [
+    {
+      pregunta: '¿Necesito instalar algo?',
+      respuesta:
+        'No. Lexora funciona desde el navegador: entrás con tu usuario y tenés todo, sin instalaciones ni actualizaciones manuales.',
+    },
+    {
+      pregunta: '¿Lexora reemplaza al PJN o al MEV?',
+      respuesta:
+        'No, los complementa. PJN y MEV te muestran lo que pasó en el juzgado; Lexora suma la historia completa de la causa y el trabajo del estudio: antecedentes, documentos, tareas, previsiones y pagos. Además, estamos trabajando para importar los movimientos de PJN y MEV automáticamente.',
+    },
+    {
+      pregunta: '¿Puedo cargar las causas que ya tengo?',
+      respuesta: 'Sí. Nos encargamos de migrar tus causas a Lexora durante la implementación, para que arranques con todo cargado.',
+    },
+    {
+      pregunta: '¿Puedo trabajar con mi equipo?',
+      respuesta:
+        'Sí. Los letrados del estudio trabajan sobre las mismas causas, con los mismos documentos, tareas y previsiones. Los roles y permisos por usuario están en camino.',
+    },
+    {
+      pregunta: '¿Calcula los intereses de una sentencia?',
+      respuesta:
+        'Lexora trae la tasa vigente del CPACF y vos cargás los intereses en la previsión. El cálculo automático, sin depender de calculadoras externas, está en camino.',
+    },
+    {
+      pregunta: '¿Dónde se guardan mis datos y quién puede verlos?',
+      respuesta:
+        'Estamos llevando Lexora a la nube de AWS: los documentos van a Amazon S3 y la base de datos a RDS. Nada queda en discos locales ni en carpetas compartidas. Cada persona entra con su propio usuario, y el log de auditoría registra quién dio de alta, modificó o dio de baja clientes y expedientes, y quién cargó o modificó previsiones, con fecha y hora. El costo de la infraestructura ya está incluido en la suscripción.',
+    },
+    {
+      pregunta: '¿Qué pasa con mis datos cuando uso Litis?',
+      respuesta:
+        'Litis funciona con Claude, el modelo de IA de Anthropic, a través de su API. Solo consulta las causas en las que sos abogado responsable o secundario, y para cada pregunta le envía a Claude la información necesaria para responderla. Además, cuando subís un documento, Lexora usa Claude para generar un resumen que después ayuda a Litis a encontrar lo que buscás, así que el contenido de los documentos también se procesa con Claude. Según las políticas de Anthropic, los datos enviados por su API no se usan para entrenar sus modelos.',
+    },
+    {
+      pregunta: '¿Cuánto cuesta?',
+      respuesta:
+        'Depende de la modalidad (individual, estudio o área legal) y del tamaño del equipo. La suscripción es mensual o anual e incluye la infraestructura en la nube, las actualizaciones y el resguardo de los datos. Pedí una demo y te pasamos una propuesta a medida.',
+    },
+  ],
+}
+
+/**
+ * Log animado de la sección Seguridad. Solo eventos que el log de Lexora registra de verdad
+ * (clientes, expedientes y previsiones), con las descripciones que arma el backend. Datos ficticios.
+ */
+export const logSeguridad: { accion: 'Alta' | 'Edición' | 'Eliminación'; modulo: string; descripcion: string; usuario: string; ip: string }[] = [
+  { accion: 'Alta', modulo: 'Expedientes', descripcion: 'Dio de alta el expediente N° 1042 (Ferreyra, Lucía c/ Transportes del Sur S.A.)', usuario: 'M. López', ip: '10.0.4.21' },
+  { accion: 'Edición', modulo: 'Clientes', descripcion: 'Editó al cliente Méndez, Raúl', usuario: 'J. Ruiz', ip: '10.0.4.37' },
+  { accion: 'Alta', modulo: 'Previsiones', descripcion: 'Dio de alta la previsión (previsión #31, EXP-2025-0412)', usuario: 'M. López', ip: '10.0.4.21' },
+  { accion: 'Eliminación', modulo: 'Clientes', descripcion: 'Dio de baja al cliente Duarte, Elena', usuario: 'A. Paz', ip: '10.0.4.52' },
+  { accion: 'Edición', modulo: 'Expedientes', descripcion: 'Modificó el estado del expediente N° 987', usuario: 'J. Ruiz', ip: '10.0.4.37' },
+  { accion: 'Edición', modulo: 'Previsiones', descripcion: 'Editó la previsión (previsión #31, EXP-2025-0412)', usuario: 'A. Paz', ip: '10.0.4.52' },
+  { accion: 'Alta', modulo: 'Clientes', descripcion: 'Dio de alta al cliente Logística Pampa Sur S.A.', usuario: 'M. López', ip: '10.0.4.21' },
+]

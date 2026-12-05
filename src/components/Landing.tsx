@@ -12,6 +12,7 @@ import { Modules } from './Modules'
 import { Security } from './Security'
 import { Plans, Roadmap } from './Future'
 import { Contact } from './Contact'
+import { Faq } from './Faq'
 import { Footer } from './Footer'
 import { VideoModal } from './VideoModal'
 
@@ -46,6 +47,7 @@ export function Landing() {
         <Security />
         <Roadmap />
         <Plans />
+        <Faq />
         <Contact />
       </main>
       <Footer />
