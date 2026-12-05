@@ -4,7 +4,7 @@
 
 Landing de venta de **Lexora**, un sistema de gestión de expedientes judiciales para abogados, estudios jurídicos y áreas legales. Lexora reúne en un solo lugar lo que hoy está repartido: clientes, causas, estados y tareas, documentos, previsión y pago de sentencia, y Litis, un asistente con IA.
 
-**Sitio:** [URL]
+**Sitio:** [lexora-sistema.vercel.app](https://lexora-sistema.vercel.app)
 
 ## Qué tiene
 
