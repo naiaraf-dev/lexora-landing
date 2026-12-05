@@ -48,7 +48,7 @@ export function Footer({ base = '' }: { base?: string }) {
         </nav>
       </div>
       <div className="mx-auto mt-10 flex max-w-6xl 2xl:max-w-7xl flex-col gap-2 border-t border-white/5 pt-6 text-xs text-slate-600 sm:flex-row sm:justify-between">
-        <p>© Lexora. Todos los derechos reservados.</p>
+        <p>© {process.env.ANIO_BUILD} Lexora. Todos los derechos reservados.</p>
         <p>Diseñado y desarrollado por un equipo de desarrolladores full-stack.</p>
       </div>
     </footer>
