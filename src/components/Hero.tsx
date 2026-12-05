@@ -9,7 +9,7 @@ import { demos } from '@/lib/data'
 const chips = [
   { icono: Layers, texto: 'Expediente agrupado en su causa', pos: 'left-[-1.5rem] top-[18%]', delay: 0.9 },
   { icono: Bot, texto: 'Litis respondió con 3 enlaces', pos: 'right-[-1.5rem] top-[42%]', delay: 1.1 },
-  { icono: ShieldCheck, texto: 'Cambio registrado en el log', pos: 'left-[8%] bottom-[-1.25rem]', delay: 1.3 },
+  { icono: ShieldCheck, texto: 'Edición de expediente en el log', pos: 'left-[8%] bottom-[-1.25rem]', delay: 1.3 },
 ]
 
 export function Hero({ onPlay }: { onPlay: (id: string) => void }) {
