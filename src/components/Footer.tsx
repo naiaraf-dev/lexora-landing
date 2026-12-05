@@ -8,6 +8,7 @@ const links = [
   { href: '#modulos', label: 'Módulos' },
   { href: '#seguridad', label: 'Seguridad' },
   { href: '#planes', label: 'Planes' },
+  { href: '#faq', label: 'Preguntas' },
   { href: '#contacto', label: 'Contacto' },
 ]
 

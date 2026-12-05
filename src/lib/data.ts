@@ -300,3 +300,50 @@ export const animModulos = {
     { accion: 'Eliminación', modulo: 'Clientes', descripcion: 'Dio de baja al cliente Duarte, Elena', usuario: 'L. Paz', hora: '16:05' },
   ],
 } as const
+
+/* Sección "Preguntas frecuentes". Las respuestas se verificaron contra el código de Lexora. */
+export const faq = {
+  titulo: 'Preguntas frecuentes',
+  bajada: { texto: '¿Te queda alguna duda?', enlace: 'Escribinos y la vemos en la demo.', href: '#contacto' },
+  preguntas: [
+    {
+      pregunta: '¿Necesito instalar algo?',
+      respuesta:
+        'No. Lexora funciona desde el navegador: entrás con tu usuario y tenés todo, sin instalaciones ni actualizaciones manuales.',
+    },
+    {
+      pregunta: '¿Lexora reemplaza al PJN o al MEV?',
+      respuesta:
+        'No, los complementa. PJN y MEV te muestran lo que pasó en el juzgado; Lexora suma la historia completa de la causa y el trabajo del estudio: antecedentes, documentos, tareas, previsiones y pagos. Además, estamos trabajando para importar los movimientos de PJN y MEV automáticamente.',
+    },
+    {
+      pregunta: '¿Puedo cargar las causas que ya tengo?',
+      respuesta: 'Sí. Nos encargamos de migrar tus causas a Lexora durante la implementación, para que arranques con todo cargado.',
+    },
+    {
+      pregunta: '¿Puedo trabajar con mi equipo?',
+      respuesta:
+        'Sí. Los letrados del estudio trabajan sobre las mismas causas, con los mismos documentos, tareas y previsiones. Los roles y permisos por usuario están en camino.',
+    },
+    {
+      pregunta: '¿Calcula los intereses de una sentencia?',
+      respuesta:
+        'Lexora trae la tasa vigente del CPACF y vos cargás los intereses en la previsión. El cálculo automático, sin depender de calculadoras externas, está en camino.',
+    },
+    {
+      pregunta: '¿Dónde se guardan mis datos y quién puede verlos?',
+      respuesta:
+        'Estamos llevando Lexora a la nube de AWS: los documentos van a Amazon S3 y la base de datos a RDS. Nada queda en discos locales ni en carpetas compartidas. Cada persona entra con su propio usuario, y el log de auditoría registra quién dio de alta, modificó o dio de baja clientes, expedientes y previsiones, y cuándo. El costo de la infraestructura ya está incluido en la suscripción.',
+    },
+    {
+      pregunta: '¿Qué pasa con mis datos cuando uso Litis?',
+      respuesta:
+        'Litis funciona con Claude, el modelo de IA de Anthropic, a través de su API comercial. Responde con la información que ya está cargada en Lexora y te devuelve enlaces para ir directo al expediente. Según las políticas de Anthropic, los datos enviados por su API comercial no se usan para entrenar sus modelos.',
+    },
+    {
+      pregunta: '¿Cuánto cuesta?',
+      respuesta:
+        'Depende de la modalidad (individual, estudio o área legal) y del tamaño del equipo. La suscripción es mensual o anual e incluye la infraestructura en la nube, las actualizaciones y el resguardo de los datos. Pedí una demo y te pasamos una propuesta a medida.',
+    },
+  ],
+}
