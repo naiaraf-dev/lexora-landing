@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   LayoutGroup,
   motion,
@@ -12,6 +12,7 @@ import {
 } from 'motion/react'
 import { Bot, CalendarClock, Check, FileSpreadsheet, FileText, FolderOpen, Gavel, Landmark, Search, Wallet } from 'lucide-react'
 import { comparacion, problema, propuesta } from '@/lib/data'
+import { useScrollFx } from '@/lib/useScrollFx'
 import { Logo, SectionHeader } from './ui'
 
 const iconos = [Gavel, Landmark, FolderOpen, FileSpreadsheet]
@@ -138,24 +139,6 @@ export function Problem() {
 }
 
 /* ───────────────────────── Propuesta ───────────────────────── */
-
-// Misma media query que la variante CSS `fijo` de globals.css: JS y CSS cambian juntos.
-// (useReducedMotion de motion no reacciona a cambios de la preferencia; matchMedia sí.)
-const MQ_FIJO = '(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
-const suscribirMq = (cb: () => void) => {
-  const mq = window.matchMedia(MQ_FIJO)
-  mq.addEventListener('change', cb)
-  return () => mq.removeEventListener('change', cb)
-}
-
-/** true solo con escena fija (lg, puntero fino, sin reduced-motion). En el servidor, false (versión estática). */
-function useEscenaFija() {
-  return useSyncExternalStore(
-    suscribirMq,
-    () => window.matchMedia(MQ_FIJO).matches,
-    () => false,
-  )
-}
 
 const SLATE_600 = '#475569'
 const BLANCO = '#ffffff'
@@ -419,7 +402,7 @@ function Comparacion({ fija }: { fija: boolean }) {
 }
 
 export function Proposal() {
-  const fija = useEscenaFija()
+  const fija = useScrollFx()
   return (
     <section className="relative overflow-x-clip border-y border-white/5 bg-ink-950 px-4">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />

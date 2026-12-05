@@ -59,6 +59,33 @@ export function trackSpotlight(e: MouseEvent<HTMLElement>) {
   e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
 }
 
+/** Marco de navegador (barra con puntos y dirección) para mostrar el sistema. */
+export const BrowserChrome = forwardRef<HTMLDivElement, { label: string; className?: string; children: ReactNode }>(function BrowserChrome(
+  { label, className = '', children },
+  ref,
+) {
+  return (
+    <div
+      ref={ref}
+      className={`overflow-hidden rounded-2xl border border-white/10 bg-ink-900/90 shadow-[0_30px_120px_-20px_rgb(79_81_212/0.45)] ring-1 ring-white/5 ${className}`}
+    >
+      <div className="flex items-center gap-3 border-b border-white/5 bg-ink-850/80 px-4 py-2.5">
+        <div className="flex gap-1.5">
+          <span className="size-2.5 rounded-full bg-white/15" />
+          <span className="size-2.5 rounded-full bg-white/15" />
+          <span className="size-2.5 rounded-full bg-white/15" />
+        </div>
+        <div className="mx-auto flex min-w-0 items-center gap-1.5 rounded-md bg-white/5 px-3 py-1 text-[11px] text-slate-400">
+          <Lock className="size-3 shrink-0 text-brand-300" />
+          <span className="truncate">{label}</span>
+        </div>
+        <div className="w-10" />
+      </div>
+      {children}
+    </div>
+  )
+})
+
 type FrameProps = {
   src: string
   poster: string
@@ -86,22 +113,7 @@ export const BrowserFrame = forwardRef<HTMLVideoElement, FrameProps>(function Br
   }, [inView, src])
 
   return (
-    <div
-      ref={wrap}
-      className={`overflow-hidden rounded-2xl border border-white/10 bg-ink-900/90 shadow-[0_30px_120px_-20px_rgb(79_81_212/0.45)] ring-1 ring-white/5 ${className}`}
-    >
-      <div className="flex items-center gap-3 border-b border-white/5 bg-ink-850/80 px-4 py-2.5">
-        <div className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-white/15" />
-          <span className="size-2.5 rounded-full bg-white/15" />
-          <span className="size-2.5 rounded-full bg-white/15" />
-        </div>
-        <div className="mx-auto flex min-w-0 items-center gap-1.5 rounded-md bg-white/5 px-3 py-1 text-[11px] text-slate-400">
-          <Lock className="size-3 shrink-0 text-brand-300" />
-          <span className="truncate">{label}</span>
-        </div>
-        <div className="w-10" />
-      </div>
+    <BrowserChrome ref={wrap} label={label} className={className}>
       <video
         ref={(el) => {
           video.current = el
@@ -122,6 +134,6 @@ export const BrowserFrame = forwardRef<HTMLVideoElement, FrameProps>(function Br
           if (onProgress && v.duration) onProgress(v.currentTime / v.duration)
         }}
       />
-    </div>
+    </BrowserChrome>
   )
 })

@@ -27,6 +27,8 @@ export type Demo = {
   id: string
   titulo: string
   corto: string
+  /** Sección del sistema que muestra el video (nombres del menú y pestañas de Lexora) */
+  seccion: string
   descripcion: string
   puntos: string[]
   video: string
@@ -38,6 +40,7 @@ export const demos: Demo[] = [
     id: 'clientes-causas',
     titulo: 'Clientes y causas, agrupados desde el alta',
     corto: 'Clientes y causas',
+    seccion: 'Clientes › Gestión de expedientes',
     descripcion:
       'Das de alta al cliente, cargás el expediente y Lexora lo agrupa solo en su causa: todos los expedientes con el mismo número judicial, juntos y con el principal destacado.',
     puntos: ['Alta de clientes', 'Bandeja de causas', 'Agrupación automática'],
@@ -47,6 +50,7 @@ export const demos: Demo[] = [
     id: 'expediente',
     titulo: 'El expediente: datos, documentos y novedades',
     corto: 'Expediente',
+    seccion: 'Gestión de expedientes › Expediente',
     descripcion:
       'Todo lo de la causa en una ficha: datos generales, documentos como la sentencia de Cámara y cada novedad registrada con su fecha, sin buscar en carpetas ni en Drive.',
     puntos: ['Datos generales', 'Documentos en la nube', 'Historial de novedades'],
@@ -56,6 +60,7 @@ export const demos: Demo[] = [
     id: 'estados-tareas',
     titulo: 'Estados y tareas que guían el trabajo',
     corto: 'Estados y tareas',
+    seccion: 'Expediente › Estados',
     descripcion:
       'Cada estado trae su checklist. Al avanzar, por ejemplo a sentencia de 2° instancia desfavorable, aparecen las tareas que siguen y se agendan con su vencimiento.',
     puntos: ['Checklist por estado', 'Barra de avance', 'Tareas a la agenda'],
@@ -65,6 +70,7 @@ export const demos: Demo[] = [
     id: 'prevision',
     titulo: 'Previsión: cuánto se va a pagar',
     corto: 'Previsión',
+    seccion: 'Previsión y pago › Nueva previsión',
     descripcion:
       'Con el expediente habilitado, cargás la previsión: obligado al pago, tasa vigente del CPACF, ítems y monto previsto. El estudio sabe cuánto se va a pagar antes de que llegue el momento.',
     puntos: ['Tasa del CPACF', 'Ítems y monto previsto', 'Habilitación por estado'],
@@ -74,6 +80,7 @@ export const demos: Demo[] = [
     id: 'pago-sentencia',
     titulo: 'Pago de sentencia: seguimiento hasta el cobro',
     corto: 'Pago de sentencia',
+    seccion: 'Previsión y pago',
     descripcion:
       'El detalle y el listado general de previsiones, y el recupero en modo seguimiento con sus pagos e historial, hasta que la sentencia se termina de cobrar.',
     puntos: ['Listado general', 'Registro de pagos', 'Historial completo'],
@@ -83,6 +90,7 @@ export const demos: Demo[] = [
     id: 'litis',
     titulo: 'Litis: preguntale a tu estudio',
     corto: 'Litis · IA',
+    seccion: 'Asistente Litis',
     descripcion:
       'Un asistente con IA que responde sobre tus causas, en general o dentro de un expediente. Los datos y los enlaces salen del propio sistema, no de internet.',
     puntos: ['Asistente global', 'Consultas por expediente', 'Respuestas con enlaces'],

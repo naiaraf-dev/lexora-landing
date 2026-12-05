@@ -29,7 +29,7 @@
   }
 }
 
-/* Escena fija con el scroll: solo desktop con mouse y sin reduced-motion (igual que useEscenaFija en Problem.tsx) */
+/* Escena fija con el scroll: solo desktop con mouse y sin reduced-motion (igual que MQ_SCROLL_FX en src/lib/useScrollFx.ts) */
 @custom-variant fijo {
   @media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     @slot;
