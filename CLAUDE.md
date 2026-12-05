@@ -6,6 +6,7 @@
 
 ## Git
 - Trabajá cada cambio en una rama nueva y hacé commit al terminar.
+- Antes de crear una rama nueva: git checkout develop && git pull, y creá la rama desde develop actualizado (nunca desde otra rama feat/).
 - Nunca hagas git push, merge, rebase ni cambios en el remoto: eso lo hago yo.
 
 ## Referencia: sistema Lexora
