@@ -98,7 +98,17 @@ export const demos: Demo[] = [
   },
 ]
 
-export type Modulo = { icono: LucideIcon; titulo: string; texto: string; demo?: string; grande?: boolean }
+/** Mini interfaz animada que reemplaza al ícono en algunas tarjetas de módulos. */
+export type AnimModulo = 'causas' | 'litis' | 'estados' | 'prevision' | 'log'
+
+export type Modulo = {
+  icono: LucideIcon
+  titulo: string
+  texto: string
+  demo?: string
+  grande?: boolean
+  anim?: AnimModulo
+}
 
 export const modulos: Modulo[] = [
   {
@@ -108,12 +118,14 @@ export const modulos: Modulo[] = [
       'Los expedientes que comparten número judicial se agrupan en una causa, con el principal identificado por su tipo. Filas expandibles para ver toda la familia de un vistazo.',
     demo: 'clientes-causas',
     grande: true,
+    anim: 'causas',
   },
   {
     icono: Bot,
     titulo: 'Litis, asistente con IA',
     texto: 'Preguntale a tu estudio en lenguaje natural. Responde con datos y enlaces del sistema.',
     demo: 'litis',
+    anim: 'litis',
   },
   { icono: Users, titulo: 'Clientes', texto: 'Alta y bandeja de clientes vinculados a sus causas.', demo: 'clientes-causas' },
   {
@@ -121,6 +133,7 @@ export const modulos: Modulo[] = [
     titulo: 'Estados y tareas',
     texto: 'Un circuito de estados con checklist y barra de avance que dice qué sigue en cada causa.',
     demo: 'estados-tareas',
+    anim: 'estados',
   },
   { icono: FileText, titulo: 'Documentos', texto: 'Escritos y sentencias adjuntos al expediente, guardados en la nube.', demo: 'expediente' },
   {
@@ -130,10 +143,11 @@ export const modulos: Modulo[] = [
       'Tasa vigente del CPACF, ítems, monto previsto y seguimiento de cada pago hasta el cobro total. Varias previsiones por expediente.',
     demo: 'prevision',
     grande: true,
+    anim: 'prevision',
   },
   { icono: History, titulo: 'Novedades', texto: 'Cada movimiento de la causa, registrado con su fecha.', demo: 'expediente' },
   { icono: CalendarDays, titulo: 'Agenda', texto: 'Las tareas con vencimiento pasan a tu agenda personal.', demo: 'estados-tareas' },
-  { icono: ScrollText, titulo: 'Log de seguridad', texto: 'Altas, bajas y cambios: quién, qué y cuándo. Exportable.', grande: true },
+  { icono: ScrollText, titulo: 'Log de seguridad', texto: 'Altas, bajas y cambios: quién, qué y cuándo. Exportable.', grande: true, anim: 'log' },
 ]
 
 export const problema = [
@@ -239,3 +253,50 @@ export const comparacion = {
   etiquetas: { organiza: 'Organiza', centraliza: 'Centraliza', anticipa: 'Anticipa' },
   nota: 'Ejemplo ilustrativo con datos ficticios.',
 }
+
+/* Mini interfaces animadas de las tarjetas de módulos. Todos los datos son ficticios. */
+export const animModulos = {
+  causas: {
+    numero: 'CNT 18452/2025',
+    area: 'Laboral',
+    cliente: 'Ferreyra, Lucía',
+    estado: 'Apelación',
+    expedientes: [
+      { numero: 'EXP-2025-0412', tipo: 'Demanda laboral parte actora', estado: 'Apelación', principal: true },
+      { numero: 'EXP-2025-0437', tipo: 'Consignaciones', estado: 'Inicio', principal: false },
+    ],
+  },
+  /** Consultas sobre funciones reales de Litis: tareas, documentos y novedades. */
+  litis: [
+    {
+      pregunta: '¿Qué tareas vencen esta semana?',
+      respuesta: 'Una: contestación de agravios en Ferreyra, vence el 11/12.',
+      expediente: 'EXP-2025-0412',
+    },
+    {
+      pregunta: 'Traeme la sentencia de Ferreyra',
+      respuesta: 'Encontré la sentencia de 1° instancia, cargada el 03/11.',
+      expediente: 'EXP-2025-0412',
+    },
+    {
+      pregunta: '¿Cuál fue la última novedad de Méndez?',
+      respuesta: 'Audiencia fijada para el 18/12 a las 10 h.',
+      expediente: 'EXP-2026-0058',
+    },
+  ],
+  estados: {
+    estado: 'Apelación',
+    tareas: ['Registro de apelantes', 'Contestación de agravios', 'Presentación en sistema judicial'],
+  },
+  prevision: {
+    montoPrevisto: 18450000,
+    obligado: 'Transportes del Sur S.A.',
+    pagos: [7000000, 6000000, 5450000],
+  },
+  /** Textos con el formato que arma el backend de Lexora para el log de seguridad. */
+  log: [
+    { accion: 'Alta', modulo: 'Clientes', descripcion: 'Dio de alta al cliente Méndez, Raúl', usuario: 'M. Ríos', hora: '09:12' },
+    { accion: 'Edición', modulo: 'Previsiones', descripcion: 'Editó la previsión (previsión #31, EXP-2025-0412)', usuario: 'M. Ríos', hora: '11:47' },
+    { accion: 'Eliminación', modulo: 'Clientes', descripcion: 'Dio de baja al cliente Duarte, Elena', usuario: 'L. Paz', hora: '16:05' },
+  ],
+} as const
