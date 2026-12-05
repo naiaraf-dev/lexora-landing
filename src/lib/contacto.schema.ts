@@ -8,6 +8,8 @@ export const contactoSchema = z.object({
   perfil: z.enum(perfiles.map((p) => p.valor) as [string, ...string[]], { message: 'Elegí una opción.' }),
   tamano: z.enum(tamanos as unknown as [string, ...string[]], { message: 'Elegí una opción.' }),
   mensaje: z.string().trim().max(1000, 'Máximo 1000 caracteres.').optional().or(z.literal('')),
+  // casilla obligatoria: el formulario manda "si" solo si está tildada
+  privacidad: z.literal('si', { message: 'Tenés que aceptar la política de privacidad para enviar el pedido' }),
 })
 
 export type ContactoInput = z.infer<typeof contactoSchema>

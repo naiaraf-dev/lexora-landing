@@ -14,7 +14,8 @@ const links = [
   { href: '#faq', label: 'Preguntas' },
 ]
 
-export function Nav() {
+/** `base`: prefijo de los enlaces ("/" fuera de la landing, para volver a sus secciones). */
+export function Nav({ base = '' }: { base?: string }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -32,13 +33,13 @@ export function Nav() {
           scrolled ? 'border border-white/10 bg-ink-900/70 shadow-lg shadow-black/30 backdrop-blur-xl' : 'border border-transparent'
         }`}
       >
-        <a href="#inicio" aria-label="Lexora, inicio">
+        <a href={`${base}#inicio`} aria-label="Lexora, inicio">
           <Logo className="h-5 sm:h-6" />
         </a>
         <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-lg px-3 py-2 text-sm text-slate-400 transition hover:bg-white/5 hover:text-white">
+              <a href={base + l.href} className="rounded-lg px-3 py-2 text-sm text-slate-400 transition hover:bg-white/5 hover:text-white">
                 {l.label}
               </a>
             </li>
@@ -46,7 +47,7 @@ export function Nav() {
         </ul>
         <div className="flex items-center gap-2">
           <a
-            href="#contacto"
+            href={`${base}#contacto`}
             className="hidden rounded-xl bg-white px-4 py-2 text-sm font-semibold text-ink-900 transition hover:bg-brand-300 sm:inline-flex"
           >
             Pedí una demo
@@ -71,7 +72,7 @@ export function Nav() {
           >
             {[...links, { href: '#contacto', label: 'Pedí una demo' }].map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-4 py-3 text-slate-200 hover:bg-white/5">
+                <a href={base + l.href} onClick={() => setOpen(false)} className="block rounded-xl px-4 py-3 text-slate-200 hover:bg-white/5">
                   {l.label}
                 </a>
               </li>

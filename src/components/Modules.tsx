@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { modulos } from '@/lib/data'
 import { SectionHeader, trackSpotlight } from './ui'
 import { ModuloAnim } from './ModuloAnim'
@@ -46,6 +46,14 @@ export function Modules({ onDemo }: { onDemo: (id: string) => void }) {
                       <span className="inline-flex shrink-0 items-center gap-1 text-xs text-slate-500 transition group-hover:text-brand-300">
                         Ver demo <ArrowUpRight className="size-3.5" />
                       </span>
+                    )}
+                    {m.enlace && (
+                      <a
+                        href={m.enlace.href}
+                        className="inline-flex shrink-0 items-center gap-1 rounded text-xs text-slate-400 underline decoration-white/20 underline-offset-4 transition hover:text-brand-300 hover:decoration-brand-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+                      >
+                        {m.enlace.texto} <ArrowDown className="size-3.5" aria-hidden="true" />
+                      </a>
                     )}
                   </div>
                   <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-400">{m.texto}</p>
