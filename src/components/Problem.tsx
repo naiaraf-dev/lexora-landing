@@ -10,8 +10,8 @@ import {
   type MotionValue,
   type Variants,
 } from 'motion/react'
-import { Bot, CalendarClock, Check, FileSpreadsheet, FileText, FolderOpen, Gavel, Landmark, Search, Wallet } from 'lucide-react'
-import { comparacion, problema, propuesta } from '@/lib/data'
+import { Bot, CalendarClock, Check, FileSpreadsheet, FileText, FolderOpen, Gavel, Landmark, Lock, Search } from 'lucide-react'
+import { causaFerreyra, comparacion, problema, propuesta, type BloqueLexora } from '@/lib/data'
 import { useScrollFx } from '@/lib/useScrollFx'
 import { Logo, SectionHeader } from './ui'
 
@@ -238,9 +238,40 @@ const bloque = 'relative rounded-2xl border border-white/10 bg-white/[0.03] p-4 
 const rotulo = 'text-[11px] font-semibold uppercase tracking-widest text-slate-500'
 const columna = 'flex flex-col gap-5 bajo:gap-4'
 
+const F = causaFerreyra
+const PRINCIPAL = F.expedientes.find((e) => e.principal)!
+const PROXIMA = F.tareas.find((t) => t.estado !== 'Cumplido')!
+const CUMPLIDAS = F.tareas.filter((t) => t.estado === 'Cumplido').length
+const RESUMEN = [
+  { n: CUMPLIDAS, t: 'Cumplidas', c: 'text-emerald-300' },
+  { n: F.tareas.filter((t) => t.estado === 'Pendiente' || t.estado === 'En curso').length, t: 'Pendientes', c: 'text-amber-300' },
+  { n: F.tareas.filter((t) => t.estado === 'Vencida').length, t: 'Vencidas', c: 'text-rose-300' },
+]
+// en la tarjeta de Lexora, los documentos que corresponden a actuaciones de la tabla
+const DOCS_LEXORA = F.documentos.filter((d) => F.actuaciones.some((a) => a.resalta.includes(`doc-${d.id}`)))
+
+/** Bloque de la tarjeta de Lexora que se resalta (o se atenúa) según la actuación elegida. */
+function Resaltable({ activo, hayEleccion, className, children }: { activo: boolean; hayEleccion: boolean; className: string; children: ReactNode }) {
+  return (
+    <div
+      data-resaltado={hayEleccion ? activo : undefined}
+      className={`${className} transition duration-300 motion-reduce:transition-none ${
+        hayEleccion ? (activo ? 'border-brand-300/60 bg-brand-500/[0.12] ring-2 ring-brand-400/50' : 'opacity-40') : ''
+      }`}
+    >
+      {children}
+    </div>
+  )
+}
+
 function Comparacion({ fija }: { fija: boolean }) {
-  const { pjn, lexora: lx, etiquetas } = comparacion
-  const avance = Math.round((lx.tareasCompletadas / lx.tareasTotales) * 100)
+  const { judicial, lexora: lx, etiquetas } = comparacion
+  const [elegida, setElegida] = useState<number | null>(null)
+  const puntero = useRef<string>('mouse')
+  const resaltados = new Set<BloqueLexora>(elegida === null ? [] : F.actuaciones[elegida].resalta)
+  const hay = elegida !== null
+  const r = (k: BloqueLexora) => resaltados.has(k)
+  const avance = Math.round((CUMPLIDAS / F.tareas.length) * 100)
 
   // Escena fija: aparición escalonada. Mobile, tablet táctil y reduced-motion: un fade simple del conjunto.
   const contenedor: Variants = fija
@@ -259,24 +290,64 @@ function Comparacion({ fija }: { fija: boolean }) {
       viewport={{ once: true, amount: 0.2 }}
       className="mx-auto max-w-6xl pb-24 sm:pb-32 2xl:max-w-7xl"
     >
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 xl:gap-12">
-        {/* PJN / MEV: lo que pasó en el juzgado */}
-        <motion.div variants={item} className="rounded-3xl border border-dashed border-white/15 bg-ink-900/40 p-5 sm:p-7 bajo:sm:p-6">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 xl:gap-12">
+        {/* Sistema judicial: consulta de actuaciones, seca y en grises */}
+        <motion.div variants={item} className="flex flex-col rounded-3xl border border-dashed border-white/15 bg-ink-900/40 p-5 sm:p-7 bajo:sm:p-6">
           <div className="flex items-center gap-2 text-sm font-medium text-slate-400">
             <Landmark className="size-4 shrink-0" />
-            {pjn.titulo}
+            {judicial.titulo}
           </div>
-          <p className="mt-4 text-sm text-slate-500">{comparacion.caratula}</p>
-          <p className="mt-1 text-xs text-slate-600">{comparacion.expedienteJudicial}</p>
-          <ol className="mt-6 border-l border-white/10 bajo:mt-4">
-            {pjn.movimientos.map((m) => (
-              <li key={m.fecha} className="relative py-3 pl-5 bajo:py-2.5">
-                <span className="absolute -left-[3.5px] top-[1.15rem] size-1.5 rounded-full bg-slate-600 bajo:top-[1.05rem]" />
-                <p className="text-xs tabular-nums text-slate-600">{m.fecha}</p>
-                <p className="mt-0.5 text-sm text-slate-500">{m.texto}</p>
-              </li>
-            ))}
-          </ol>
+          <p className="mt-4 text-sm text-slate-500">{F.caratula}</p>
+          <p className="mt-1 text-xs text-slate-600">Expte. {F.numero}</p>
+
+          <table className="mt-6 w-full border-collapse text-left text-xs bajo:mt-4">
+            <caption className="sr-only">Actuaciones de la causa. Elegí una para ver qué suma Lexora sobre ese hecho.</caption>
+            <thead>
+              <tr className="border-b border-white/15 text-[10px] uppercase tracking-wider text-slate-600">
+                {judicial.columnas.map((c) => (
+                  <th key={c} scope="col" className="py-2 pr-3 font-medium last:pr-0">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {F.actuaciones.map((a, i) => {
+                const esta = elegida === i
+                return (
+                  <tr
+                    key={a.fecha + a.tipo}
+                    tabIndex={0}
+                    onPointerDown={(e) => (puntero.current = e.pointerType)}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && setElegida(i)}
+                    onPointerLeave={(e) => e.pointerType === 'mouse' && setElegida(null)}
+                    // con teclado: el foco visible resalta; con un toque, el click alterna
+                    onFocus={(e) => e.currentTarget.matches(':focus-visible') && setElegida(i)}
+                    onBlur={() => setElegida(null)}
+                    onClick={() => setElegida((x) => (puntero.current === 'mouse' ? i : x === i ? null : i))}
+                    className={`cursor-pointer border-b border-white/5 align-top text-slate-500 outline-none transition-colors duration-200 hover:bg-white/[0.03] focus-visible:bg-white/[0.05] focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-slate-400 motion-reduce:transition-none ${
+                      esta ? 'bg-white/[0.05] text-slate-300' : ''
+                    }`}
+                  >
+                    <td className="py-3 pr-3 whitespace-nowrap tabular-nums lg:py-3.5 bajo:py-2.5">{a.fecha}</td>
+                    <td className="py-3 pr-3 uppercase tracking-wide lg:py-3.5 bajo:py-2.5">{a.tipo}</td>
+                    <td className="py-3 lg:py-3.5 bajo:py-2.5">{a.descripcion}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+
+          {/* qué suma Lexora sobre la actuación elegida (también para lectores de pantalla) */}
+          <p aria-live="polite" className="mt-auto pt-6 text-xs leading-relaxed text-slate-500 bajo:pt-4">
+            {elegida === null ? (
+              comparacion.ayuda
+            ) : (
+              <>
+                <span className="font-medium text-brand-300">Lexora suma:</span> {F.actuaciones[elegida].suma}.
+              </>
+            )}
+          </p>
         </motion.div>
 
         {/* Lexora: qué pasa con tu causa */}
@@ -287,108 +358,124 @@ function Comparacion({ fija }: { fija: boolean }) {
           />
           <motion.div
             variants={item}
-            className="relative rounded-3xl border border-brand-400/30 bg-gradient-to-b from-ink-800 to-ink-850 p-5 shadow-[0_30px_100px_-30px_rgb(99_102_241/0.6)] sm:p-7 bajo:sm:p-5"
+            className="relative h-full rounded-3xl border border-brand-400/30 bg-gradient-to-b from-ink-800 to-ink-850 p-5 shadow-[0_30px_100px_-30px_rgb(99_102_241/0.6)] sm:p-7 bajo:sm:p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <span className="text-sm font-medium text-white">{lx.titulo}</span>
               <Logo className="h-4" />
             </div>
-            <p className="mt-4 truncate text-sm text-slate-300 bajo:mt-3" title={comparacion.caratula}>
-              {comparacion.caratula}
+            <p className="mt-4 truncate text-sm text-slate-300 bajo:mt-3" title={F.caratula}>
+              {F.caratula}
             </p>
-            <p className="mt-1 text-xs tabular-nums text-slate-500">{lx.numero}</p>
+            <p className="mt-1 text-xs tabular-nums text-slate-500">
+              {PRINCIPAL.numero} · Causa {F.numero}
+            </p>
 
             <div className="mt-6 grid gap-5 bajo:mt-5 bajo:gap-4 lg:grid-cols-2 lg:items-start">
               {/* Izquierda: estado + próxima tarea */}
               <div className={columna}>
-                <motion.div variants={item} className={bloque}>
-                  <Etiqueta>{etiquetas.organiza}</Etiqueta>
-                  <p className={rotulo}>Estado actual:</p>
-                  <p className="mt-1 text-base font-bold text-brand-300">{lx.estado}</p>
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-2 rounded-full bg-brand-500" style={{ width: `${avance}%` }} />
-                    </div>
-                    <span className="shrink-0 text-xs tabular-nums text-slate-400">
-                      {lx.tareasCompletadas} de {lx.tareasTotales} tareas
-                    </span>
-                  </div>
-                  <dl className="mt-4 grid grid-cols-3 gap-2 text-center bajo:mt-3">
-                    {[
-                      { n: lx.resumen.cumplidas, t: 'Cumplidas', c: 'text-emerald-300' },
-                      { n: lx.resumen.pendientes, t: 'Pendientes', c: 'text-amber-300' },
-                      { n: lx.resumen.vencidas, t: 'Vencidas', c: 'text-rose-300' },
-                    ].map((r) => (
-                      <div key={r.t} className="rounded-lg bg-white/[0.04] px-1 py-2 bajo:py-1.5">
-                        <dd className={`font-display text-lg font-semibold tabular-nums ${r.c}`}>{r.n}</dd>
-                        <dt className="text-[10px] text-slate-500">{r.t}</dt>
+                <motion.div variants={item}>
+                  <Resaltable activo={r('estado')} hayEleccion={hay} className={bloque}>
+                    <Etiqueta>{etiquetas.organiza}</Etiqueta>
+                    <p className={rotulo}>Estado actual:</p>
+                    <p className="mt-1 text-base font-bold text-brand-300">{F.estado}</p>
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                        <div className="h-2 rounded-full bg-brand-500" style={{ width: `${avance}%` }} />
                       </div>
-                    ))}
-                  </dl>
+                      <span className="shrink-0 text-xs tabular-nums text-slate-400">
+                        {CUMPLIDAS} de {F.tareas.length} tareas
+                      </span>
+                    </div>
+                    <dl className="mt-4 grid grid-cols-3 gap-2 text-center bajo:mt-3">
+                      {RESUMEN.map((x) => (
+                        <div key={x.t} className="rounded-lg bg-white/[0.04] px-1 py-2 bajo:py-1.5">
+                          <dd className={`font-display text-lg font-semibold tabular-nums ${x.c}`}>{x.n}</dd>
+                          <dt className="text-[10px] text-slate-500">{x.t}</dt>
+                        </div>
+                      ))}
+                    </dl>
+                  </Resaltable>
                 </motion.div>
 
-                <motion.div variants={item} className={bloque}>
-                  <p className={rotulo}>Próxima tarea</p>
-                  <div className="mt-2 flex items-start gap-3">
-                    <CalendarClock className="mt-0.5 size-4 shrink-0 text-amber-300" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-white">{lx.proximaTarea.titulo}</p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-xs text-slate-400">Vence {lx.proximaTarea.vence}</span>
-                        <span className="rounded-md bg-amber-400/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
-                          {lx.proximaTarea.estado}
-                        </span>
+                <motion.div variants={item}>
+                  <Resaltable activo={r('tarea')} hayEleccion={hay} className={bloque}>
+                    <p className={rotulo}>Próxima tarea</p>
+                    <div className="mt-2 flex items-start gap-3">
+                      <CalendarClock className="mt-0.5 size-4 shrink-0 text-amber-300" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-white">{PROXIMA.titulo}</p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-xs text-slate-400">Vence {PROXIMA.fecha}</span>
+                          <span className="rounded-md bg-amber-400/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300">{PROXIMA.estado}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </Resaltable>
                 </motion.div>
               </div>
 
-              {/* Derecha: documentos + monto + Litis */}
+              {/* Derecha: documentos + previsión + Litis */}
               <div className={columna}>
-                <motion.div variants={item} className={bloque}>
-                  <Etiqueta>{etiquetas.centraliza}</Etiqueta>
-                  <p className={rotulo}>Documentos</p>
-                  <ul className="mt-3 space-y-2.5 bajo:mt-2 bajo:space-y-2">
-                    {lx.documentos.map((d) => (
-                      <li key={d.nombre} className="flex items-start gap-2.5">
-                        <FileText className="mt-0.5 size-4 shrink-0 text-brand-300" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm text-slate-200" title={d.nombre}>
-                            {d.nombre}
-                          </p>
-                          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
-                            <span className="rounded bg-brand-400/10 px-1.5 font-medium text-brand-300">{d.tipo}</span>
-                            <span className="tabular-nums">{d.fecha}</span>
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                <motion.div variants={item}>
+                  <Resaltable activo={DOCS_LEXORA.some((d) => r(`doc-${d.id}`))} hayEleccion={hay} className={bloque}>
+                    <Etiqueta>{etiquetas.centraliza}</Etiqueta>
+                    <p className={rotulo}>Documentos</p>
+                    <ul className="mt-3 space-y-2 bajo:mt-2 bajo:space-y-1.5">
+                      {DOCS_LEXORA.map((d) => {
+                        const esta = r(`doc-${d.id}`)
+                        return (
+                          <li
+                            key={d.id}
+                            className={`-mx-1.5 flex items-start gap-2.5 rounded-lg px-1.5 py-0.5 transition-colors duration-300 motion-reduce:transition-none ${esta ? 'bg-brand-500/20' : ''}`}
+                          >
+                            <FileText className={`mt-0.5 size-4 shrink-0 ${esta ? 'text-white' : 'text-brand-300'}`} />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm text-slate-200" title={d.nombre}>
+                                {d.nombre}
+                              </p>
+                              <p className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
+                                <span className="rounded bg-brand-400/10 px-1.5 font-medium text-brand-300">{d.tipo}</span>
+                                <span className="tabular-nums">{d.fecha}</span>
+                              </p>
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </Resaltable>
                 </motion.div>
 
-                <motion.div variants={item} className={bloque}>
-                  <Etiqueta>{etiquetas.anticipa}</Etiqueta>
-                  <div className="flex items-start gap-3">
-                    <Wallet className="mt-0.5 size-4 shrink-0 text-emerald-300" />
-                    <div className="min-w-0">
-                      <p className={rotulo}>Monto previsto</p>
-                      <p className="mt-1 font-display text-xl font-semibold tabular-nums text-white">{lx.prevision.montoPrevisto}</p>
-                      <p className="mt-1 text-xs text-slate-400">Obligado al pago: {lx.prevision.obligado}</p>
+                <motion.div variants={item}>
+                  <Resaltable activo={r('prevision')} hayEleccion={hay} className={bloque}>
+                    <Etiqueta>{etiquetas.anticipa}</Etiqueta>
+                    <div className="flex items-start gap-3">
+                      <Lock className="mt-0.5 size-4 shrink-0 text-slate-400" />
+                      <div className="min-w-0">
+                        <p className={rotulo}>Previsión</p>
+                        <p className="mt-1 text-sm text-slate-200">{F.prevision.aviso}.</p>
+                        <p className="mt-1 text-xs text-slate-400">{F.prevision.disponible}.</p>
+                      </div>
                     </div>
-                  </div>
+                  </Resaltable>
                 </motion.div>
 
-                <motion.div variants={item} className="flex items-start gap-3 rounded-2xl border border-brand-400/20 bg-brand-500/10 p-4 bajo:p-3.5">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-500 text-white">
-                    <Bot className="size-4" />
-                  </span>
-                  <div className="min-w-0 text-sm">
-                    <p className="text-slate-400">
-                      <span className="font-medium text-brand-300">Litis</span> · {lx.litis.pregunta}
-                    </p>
-                    <p className="mt-1 text-white">{lx.litis.respuesta}</p>
-                  </div>
+                <motion.div variants={item}>
+                  <Resaltable
+                    activo={r('litis')}
+                    hayEleccion={hay}
+                    className="flex items-start gap-3 rounded-2xl border border-brand-400/20 bg-brand-500/10 p-4 bajo:p-3.5"
+                  >
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-500 text-white">
+                      <Bot className="size-4" />
+                    </span>
+                    <div className="min-w-0 text-sm">
+                      <p className="text-slate-400">
+                        <span className="font-medium text-brand-300">Litis</span> · {lx.litis.pregunta}
+                      </p>
+                      <p className="mt-1 text-white">{lx.litis.respuesta}</p>
+                    </div>
+                  </Resaltable>
                 </motion.div>
               </div>
             </div>

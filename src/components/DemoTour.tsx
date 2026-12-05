@@ -78,7 +78,7 @@ export function DemoTour({ onPlay, active, setActive }: Props) {
           title="Mejor que contarlo es mostrarlo."
           text={
             <>
-              Seis grabaciones del sistema real, de punta a punta: desde el alta del cliente hasta el cobro de la sentencia y Litis.{' '}
+              Seis grabaciones del sistema real, de punta a punta: desde el alta del cliente hasta el pago de la sentencia y Litis.{' '}
               <span className="fijo:hidden">Elegí un paso o dejá que avance solo.</span>
               <span className="hidden fijo:inline">Bajá para recorrerlas paso a paso.</span>
             </>
