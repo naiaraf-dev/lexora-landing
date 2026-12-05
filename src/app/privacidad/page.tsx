@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { Nav } from '@/components/Nav'
 import { Footer } from '@/components/Footer'
+import { IndicePrivacidad } from '@/components/IndicePrivacidad'
 
 export const metadata: Metadata = {
   title: 'Política de privacidad',
@@ -17,8 +18,9 @@ const Correo = () => (
   </a>
 )
 
-const secciones: { titulo: string; contenido: ReactNode }[] = [
+const secciones: { id: string; titulo: string; contenido: ReactNode }[] = [
   {
+    id: 'responsable',
     titulo: 'Responsable',
     contenido: (
       <p>
@@ -28,6 +30,7 @@ const secciones: { titulo: string; contenido: ReactNode }[] = [
     ),
   },
   {
+    id: 'datos',
     titulo: 'Qué datos pedimos',
     contenido: (
       <>
@@ -43,6 +46,7 @@ const secciones: { titulo: string; contenido: ReactNode }[] = [
     ),
   },
   {
+    id: 'finalidad',
     titulo: 'Para qué los usamos',
     contenido: (
       <p>
@@ -52,10 +56,12 @@ const secciones: { titulo: string; contenido: ReactNode }[] = [
     ),
   },
   {
+    id: 'obligatoriedad',
     titulo: '¿Estás obligado a darlos?',
     contenido: <p>No. Darnos tus datos es voluntario, pero sin los campos obligatorios no podemos responder tu pedido.</p>,
   },
   {
+    id: 'proveedores',
     titulo: 'Con quién se comparten y dónde se procesan',
     contenido: (
       <>
@@ -76,20 +82,24 @@ const secciones: { titulo: string; contenido: ReactNode }[] = [
     ),
   },
   {
+    id: 'conservacion',
     titulo: 'Cuánto tiempo los guardamos',
     contenido: (
       <p>Conservamos tu pedido mientras estemos en contacto y hasta 12 meses después del último intercambio. Pasado ese plazo, lo eliminamos.</p>
     ),
   },
   {
+    id: 'cookies',
     titulo: 'Cookies',
     contenido: <p>Este sitio no usa cookies de seguimiento, publicidad ni analítica.</p>,
   },
   {
+    id: 'seguridad',
     titulo: 'Seguridad',
     contenido: <p>El sitio funciona solo con conexión cifrada (HTTPS) y el acceso a los pedidos está limitado a nuestro equipo.</p>,
   },
   {
+    id: 'derechos',
     titulo: 'Tus derechos',
     contenido: (
       <>
@@ -110,6 +120,7 @@ const secciones: { titulo: string; contenido: ReactNode }[] = [
     ),
   },
   {
+    id: 'cambios',
     titulo: 'Cambios',
     contenido: <p>Si modificamos esta política, vamos a publicar la nueva versión en esta página con su fecha de actualización.</p>,
   },
@@ -121,29 +132,40 @@ export default function Privacidad() {
       <Nav base="/" />
       <main className="relative px-4 pt-36 pb-24 sm:pt-44 sm:pb-32">
         <div className="bg-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        {/* columna de lectura: ~65-70 caracteres por línea (medido con el texto real, no con `ch`) */}
-        <article className="mx-auto max-w-[31rem]">
-          <header>
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl">Política de privacidad</h1>
-            <p className="mt-4 text-sm text-slate-500">
-              Última actualización: <time dateTime="2026-12-05">05/12/2026</time>
-            </p>
-          </header>
+        {/*
+          Debajo de xl: una columna de lectura de ~65-70 caracteres por línea (medido con el texto real, no con `ch`).
+          Desde xl: índice sticky a la izquierda y el texto a ~72-75 caracteres por línea, centrados en el contenedor de la landing.
+        */}
+        <div className="mx-auto max-w-6xl xl:grid xl:grid-cols-[13rem_35.5rem] xl:justify-center xl:gap-20 2xl:max-w-7xl 2xl:grid-cols-[14rem_37.5rem] 2xl:gap-24">
+          <aside className="hidden xl:block">
+            {/* el aside ocupa todo el alto de la grilla: el índice sticky se detiene al final del texto y nunca pisa el footer */}
+            <IndicePrivacidad secciones={secciones.map(({ id, titulo }) => ({ id, titulo }))} />
+          </aside>
 
-          <ol className="mt-12 space-y-10">
-            {secciones.map((s, i) => (
-              <li key={s.titulo}>
-                <section aria-labelledby={`seccion-${i + 1}`}>
-                  <h2 id={`seccion-${i + 1}`} className="font-display text-xl font-semibold text-white">
-                    <span className="mr-2 text-brand-300 tabular-nums">{i + 1}.</span>
-                    {s.titulo}
-                  </h2>
-                  <div className="mt-3 space-y-4 text-base leading-relaxed text-slate-300 sm:text-[1.0625rem]">{s.contenido}</div>
-                </section>
-              </li>
-            ))}
-          </ol>
-        </article>
+          <article className="mx-auto max-w-[31rem] xl:mx-0 xl:max-w-none">
+            <header>
+              <h1 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:whitespace-nowrap">Política de privacidad</h1>
+              <p className="mt-4 text-sm text-slate-500">
+                Última actualización: <time dateTime="2026-12-05">05/12/2026</time>
+              </p>
+            </header>
+
+            <ol className="mt-12 space-y-10">
+              {secciones.map((s, i) => (
+                <li key={s.id}>
+                  {/* scroll-margin + scroll-padding-top global (88 px): el título queda debajo del nav fijo */}
+                  <section id={s.id} aria-labelledby={`${s.id}-titulo`} className="scroll-mt-6">
+                    <h2 id={`${s.id}-titulo`} className="font-display text-xl font-semibold text-white 2xl:text-[1.375rem]">
+                      <span className="mr-2 text-brand-300 tabular-nums">{i + 1}.</span>
+                      {s.titulo}
+                    </h2>
+                    <div className="mt-3 space-y-4 text-base leading-relaxed text-slate-300 sm:text-[1.0625rem] 2xl:text-lg 2xl:leading-[1.7]">{s.contenido}</div>
+                  </section>
+                </li>
+              ))}
+            </ol>
+          </article>
+        </div>
       </main>
       <Footer base="/" />
     </>
