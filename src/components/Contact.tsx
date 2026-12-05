@@ -195,6 +195,38 @@ function Formulario({ onReset }: { onReset: () => void }) {
             <input id="sitio_web" name="sitio_web" tabIndex={-1} autoComplete="off" />
           </div>
 
+          {/* consentimiento obligatorio (también se valida en el servidor) */}
+          <div>
+            <div className="flex items-start gap-3">
+              <input
+                id="privacidad"
+                name="privacidad"
+                type="checkbox"
+                value="si"
+                required
+                defaultChecked={v.privacidad === 'si'}
+                aria-invalid={!!e.privacidad}
+                aria-describedby={e.privacidad ? 'privacidad-error' : undefined}
+                className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
+              />
+              <label htmlFor="privacidad" className="cursor-pointer text-sm leading-relaxed text-slate-300">
+                Acepto la{' '}
+                <a
+                  href="/privacidad"
+                  className="rounded text-brand-300 underline decoration-brand-400/40 underline-offset-4 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
+                >
+                  política de privacidad
+                </a>{' '}
+                y la transferencia de mis datos a los proveedores indicados en ella
+              </label>
+            </div>
+            {e.privacidad && (
+              <p id="privacidad-error" className="mt-1.5 pl-8 text-sm text-rose-300">
+                {e.privacidad}
+              </p>
+            )}
+          </div>
+
           {state.status === 'error' && state.message && (
             <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">
               {state.message}
@@ -216,7 +248,6 @@ function Formulario({ onReset }: { onReset: () => void }) {
               </>
             )}
           </button>
-          <p className="text-center text-xs text-slate-500">Usamos tus datos solo para responderte. Nada de newsletters.</p>
         </motion.form>
       )}
     </AnimatePresence>

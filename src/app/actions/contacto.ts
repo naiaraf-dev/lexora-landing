@@ -7,12 +7,18 @@ import { contactoSchema, type ContactoInput, type ContactoState } from '@/lib/co
 
 // Límite simple por IP: 5 pedidos cada 10 minutos.
 // Vive en memoria de cada instancia; para tráfico real conviene Upstash/Redis.
+// La IP es temporal (como dice la política de privacidad): se borra al vencer la ventana
+// y nunca se asocia a los datos del pedido.
 const VENTANA_MS = 10 * 60 * 1000
 const MAXIMO = 5
 const intentos = new Map<string, number[]>()
 
 function limitado(ip: string) {
   const ahora = Date.now()
+  // olvida las IP cuya ventana ya venció
+  for (const [clave, tiempos] of intentos) {
+    if (tiempos.every((t) => ahora - t >= VENTANA_MS)) intentos.delete(clave)
+  }
   const recientes = (intentos.get(ip) ?? []).filter((t) => ahora - t < VENTANA_MS)
   recientes.push(ahora)
   intentos.set(ip, recientes)
@@ -56,6 +62,7 @@ export async function enviarContacto(_prev: ContactoState, formData: FormData): 
     perfil: String(formData.get('perfil') ?? ''),
     tamano: String(formData.get('tamano') ?? ''),
     mensaje: String(formData.get('mensaje') ?? ''),
+    privacidad: String(formData.get('privacidad') ?? ''),
   }
 
   // Honeypot: los bots completan este campo invisible. Respondemos "ok" sin enviar nada.
