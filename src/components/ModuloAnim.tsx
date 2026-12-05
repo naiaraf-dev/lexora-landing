@@ -202,6 +202,8 @@ const DUR_PREVISION = [900, 1700, ...PAGOS.map(() => 1100), 4200]
 const PASO_PAGADO = 1 + PAGOS.length
 // tramo del circuito que se muestra: de Con previsión al cierre
 const TRAMO = circuitoPrevision.slice(circuitoPrevision.indexOf('Con previsión'))
+// la aclaración "acreditación judicial" va siempre debajo de este paso, sea o no el siguiente
+const PASO_ACREDITACION: (typeof TRAMO)[number] = 'Acreditado'
 
 /** Número que cuenta hasta `valor` cuando `contar` pasa a true; escribe directo en el DOM (sin re-render por cuadro). */
 function Contador({ valor, contar, reducido }: { valor: number; contar: boolean; reducido: boolean }) {
@@ -273,6 +275,7 @@ function Prevision() {
           const hecho = i < actual
           const esActual = i === actual
           const siguiente = i === actual + 1
+          const acreditacion = e === PASO_ACREDITACION
           return (
             <li key={e} className="relative flex flex-col items-center text-center">
               {i > 0 && <span className={`absolute top-[5px] right-1/2 h-px w-full transition-colors duration-500 ${i <= actual ? 'bg-brand-400/70' : 'bg-white/10'}`} />}
@@ -289,11 +292,11 @@ function Prevision() {
               />
               <span
                 className={`mt-1 text-[9px] leading-[1.15] transition-colors duration-500 ${
-                  esActual ? 'font-semibold text-emerald-300' : siguiente ? 'text-amber-200' : 'hidden text-slate-500 sm:block'
+                  esActual ? 'font-semibold text-emerald-300' : siguiente ? 'text-amber-200' : acreditacion ? 'text-slate-400' : 'hidden text-slate-500 sm:block'
                 }`}
               >
                 {e}
-                {siguiente && <span className="block text-[8px] text-slate-500">{pv.siguiente.toLowerCase()}</span>}
+                {acreditacion && <span className="block text-[8px] text-slate-500">{pv.siguiente.toLowerCase()}</span>}
               </span>
             </li>
           )

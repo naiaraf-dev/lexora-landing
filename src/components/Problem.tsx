@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
   LayoutGroup,
   motion,
@@ -250,6 +250,17 @@ const RESUMEN = [
 // en la tarjeta de Lexora, los documentos que corresponden a actuaciones de la tabla
 const DOCS_LEXORA = F.documentos.filter((d) => F.actuaciones.some((a) => a.resalta.includes(`doc-${d.id}`)))
 
+const MQ_FINO = '(pointer: fine)'
+const suscribirPuntero = (cb: () => void) => {
+  const mq = window.matchMedia(MQ_FINO)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+/** true con mouse (pointer: fine); en el servidor se asume mouse. */
+function usePunteroFino() {
+  return useSyncExternalStore(suscribirPuntero, () => window.matchMedia(MQ_FINO).matches, () => true)
+}
+
 /** Bloque de la tarjeta de Lexora que se resalta (o se atenúa) según la actuación elegida. */
 function Resaltable({ activo, hayEleccion, className, children }: { activo: boolean; hayEleccion: boolean; className: string; children: ReactNode }) {
   return (
@@ -267,6 +278,7 @@ function Resaltable({ activo, hayEleccion, className, children }: { activo: bool
 function Comparacion({ fija }: { fija: boolean }) {
   const { judicial, lexora: lx, etiquetas } = comparacion
   const [elegida, setElegida] = useState<number | null>(null)
+  const pistaFina = usePunteroFino()
   const puntero = useRef<string>('mouse')
   const resaltados = new Set<BloqueLexora>(elegida === null ? [] : F.actuaciones[elegida].resalta)
   const hay = elegida !== null
@@ -329,19 +341,20 @@ function Comparacion({ fija }: { fija: boolean }) {
                       esta ? 'bg-white/[0.05] text-slate-300' : ''
                     }`}
                   >
-                    <td className="py-3 pr-3 whitespace-nowrap tabular-nums lg:py-3.5 bajo:py-2.5">{a.fecha}</td>
-                    <td className="py-3 pr-3 uppercase tracking-wide lg:py-3.5 bajo:py-2.5">{a.tipo}</td>
-                    <td className="py-3 lg:py-3.5 bajo:py-2.5">{a.descripcion}</td>
+                    <td className="py-3 pr-3 whitespace-nowrap tabular-nums bajo:py-2.5">{a.fecha}</td>
+                    <td className="py-3 pr-3 uppercase tracking-wide bajo:py-2.5">{a.tipo}</td>
+                    <td className="py-3 bajo:py-2.5">{a.descripcion}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
+          <p className="mt-3 text-[11px] leading-relaxed text-slate-600">{comparacion.pie}</p>
 
           {/* qué suma Lexora sobre la actuación elegida (también para lectores de pantalla) */}
           <p aria-live="polite" className="mt-auto pt-6 text-xs leading-relaxed text-slate-500 bajo:pt-4">
             {elegida === null ? (
-              comparacion.ayuda
+              pistaFina ? comparacion.ayuda.mouse : comparacion.ayuda.tactil
             ) : (
               <>
                 <span className="font-medium text-brand-300">Lexora suma:</span> {F.actuaciones[elegida].suma}.

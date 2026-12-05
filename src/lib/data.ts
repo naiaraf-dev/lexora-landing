@@ -245,7 +245,9 @@ export const propuesta = {
      14/10/2025 informe pericial contable
      03/11/2026 sentencia de 1° instancia (hace lugar parcialmente), notificada el 04/11
      10/11/2026 apela la demandada: el expediente pasa a Apelación
-     03/12/2026 cédula con el traslado de la expresión de agravios de la actora:
+     11/11/2026 apela también la actora (registro de apelantes cumplido el 12/11)
+     03/12/2026 cédula con el traslado de la expresión de agravios de la actora
+                (la apelación de la actora no es novedad aparte: el estudio la conoce con este traslado):
                 la contestación vence el 11/12 (el 08/12 es feriado)
      Previsión: todavía no. En las demandas se habilita desde Sentencia de 2° instancia.
 
@@ -301,7 +303,9 @@ export const causaFerreyra = {
   /** Checklist de Apelación de Lexora, en su orden. `fecha`: cumplida o vencimiento. */
   tareas: [
     { titulo: 'Registro de apelantes', estado: 'Cumplido', fecha: '12/11/2026' },
-    { titulo: 'Contestación de agravios (si corresponde)', estado: 'Pendiente', fecha: '11/12/2026', prioridad: 'Alta', responsable: LOPEZ },
+    // en Lexora la plantilla de la tarea se llama "Contestación de agravios (si corresponde)";
+    // en la landing se muestra sin la aclaración, porque en esta causa sí corresponde (apeló la actora)
+    { titulo: 'Contestación de agravios', estado: 'Pendiente', fecha: '11/12/2026', prioridad: 'Alta', responsable: LOPEZ },
     { titulo: 'Presentación en sistema judicial y subida de la sentencia de 1° instancia', estado: 'Cumplido', fecha: '10/11/2026' },
   ] satisfies Tarea[] as Tarea[],
   /** Del más nuevo al más viejo. */
@@ -321,9 +325,10 @@ export const causaFerreyra = {
   /** Consulta de actuaciones del sistema judicial (tabla seca), de la más nueva a la más vieja. */
   actuaciones: [
     { fecha: '03/12/2026', tipo: 'Cédula', descripcion: 'Traslado de la expresión de agravios de la parte actora', resalta: ['tarea', 'litis'], suma: 'la tarea con su vencimiento, y Litis la tiene presente' },
+    { fecha: '11/11/2026', tipo: 'Escrito', descripcion: 'Interpone recurso de apelación (parte actora)', resalta: ['estado', 'tarea'], suma: 'el registro de apelantes, ya cumplido, y la contestación de agravios que queda pendiente' },
     { fecha: '10/11/2026', tipo: 'Escrito', descripcion: 'Interpone recurso de apelación (parte demandada)', resalta: ['doc-apelacion', 'estado'], suma: 'el escrito y el cambio de estado a Apelación' },
-    { fecha: '03/11/2026', tipo: 'Despacho', descripcion: 'Sentencia definitiva', resalta: ['doc-sentencia', 'estado', 'prevision'], suma: 'el documento, el estado y cuándo se habilita la previsión' },
     { fecha: '04/11/2026', tipo: 'Cédula', descripcion: 'Notificación de la sentencia definitiva', resalta: ['doc-sentencia'], suma: 'la sentencia, ya guardada en el expediente con su fecha' },
+    { fecha: '03/11/2026', tipo: 'Despacho', descripcion: 'Sentencia definitiva', resalta: ['doc-sentencia', 'estado', 'prevision'], suma: 'el documento, el estado y cuándo se habilita la previsión' },
     { fecha: '14/10/2025', tipo: 'Escrito', descripcion: 'Perito contador presenta informe', resalta: ['doc-pericia'], suma: 'el informe pericial, guardado en el expediente' },
     { fecha: '28/05/2025', tipo: 'Despacho', descripcion: 'Se abre la causa a prueba', resalta: ['estado'], suma: 'el recorrido de estados de la causa, hoy en Apelación' },
     { fecha: '12/03/2025', tipo: 'Despacho', descripcion: 'Se ordena traslado de la demanda', resalta: ['doc-contestacion'], suma: 'la contestación de demanda del estudio' },
@@ -391,7 +396,12 @@ export const comparacion = {
     titulo: 'Lo que ves en Lexora',
     litis: { pregunta: '¿Qué vence en esta causa?', respuesta: 'La contestación de agravios, el 11/12. Está pendiente en la pestaña Estados.' },
   },
-  ayuda: 'Pasá el mouse o tocá una actuación para ver qué suma Lexora sobre ese hecho.',
+  /** Pista de interacción según el puntero (mouse o táctil). */
+  ayuda: {
+    mouse: 'Pasá el mouse por una actuación para ver qué suma Lexora sobre ese hecho.',
+    tactil: 'Tocá una actuación para ver qué suma Lexora sobre ese hecho.',
+  },
+  pie: 'Solo movimientos procesales: sin tareas, documentos del estudio ni vencimientos.',
   etiquetas: { organiza: 'Organiza', centraliza: 'Centraliza', anticipa: 'Anticipa' },
   nota: 'Ejemplo ilustrativo con datos ficticios.',
 }
