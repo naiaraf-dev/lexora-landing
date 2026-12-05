@@ -36,8 +36,8 @@ const secciones: { titulo: string; contenido: ReactNode }[] = [
           opcionalmente tu estudio u organización y un mensaje.
         </p>
         <p>
-          Además, para evitar envíos abusivos, usamos tu dirección IP de forma temporal para limitar la cantidad de pedidos. No la guardamos ni la
-          asociamos a tus datos.
+          Además, para evitar envíos abusivos, usamos tu dirección IP de forma temporal para limitar la cantidad de pedidos. Nosotros no la guardamos
+          ni la asociamos a tus datos.
         </p>
       </>
     ),
@@ -67,6 +67,10 @@ const secciones: { titulo: string; contenido: ReactNode }[] = [
         <p>
           Ambos están en Estados Unidos, por lo que tus datos se transfieren y procesan fuera de Argentina. Al enviar el formulario y aceptar esta
           política, prestás tu consentimiento para esa transferencia. Estos proveedores solo procesan los datos para prestarnos su servicio.
+        </p>
+        <p>
+          Como cualquier servicio de alojamiento, Vercel registra datos técnicos de cada visita (como la dirección IP y el tipo de navegador) en sus
+          propios registros de funcionamiento y seguridad, de acuerdo con sus políticas.
         </p>
       </>
     ),
