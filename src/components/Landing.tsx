@@ -3,14 +3,16 @@
 import { useCallback, useState } from 'react'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { demos } from '@/lib/data'
+import { scrollFxActivo } from '@/lib/useScrollFx'
 import { Nav } from './Nav'
 import { Hero } from './Hero'
 import { Problem, Proposal } from './Problem'
-import { DemoTour } from './DemoTour'
+import { DemoTour, irAPaso } from './DemoTour'
 import { Modules } from './Modules'
 import { Security } from './Security'
 import { Plans, Roadmap } from './Future'
 import { Contact } from './Contact'
+import { Faq } from './Faq'
 import { Footer } from './Footer'
 import { VideoModal } from './VideoModal'
 
@@ -22,10 +24,13 @@ export function Landing() {
 
   const cerrar = useCallback(() => setModal(null), [])
 
-  // Desde una tarjeta de módulo: salta al recorrido en la demo correspondiente
+  // Desde una tarjeta de módulo: salta al recorrido en la demo correspondiente.
+  // Con scroll fijo, el paso activo lo decide el scroll: se lleva ese paso al centro.
   const irADemo = (id: string) => {
     const i = demos.findIndex((d) => d.id === id)
-    if (i >= 0) setActivo(i)
+    if (i < 0) return
+    if (scrollFxActivo()) return irAPaso(i)
+    setActivo(i)
     document.getElementById('demos')?.scrollIntoView({ behavior: 'smooth' })
   }
 
@@ -42,6 +47,7 @@ export function Landing() {
         <Security />
         <Roadmap />
         <Plans />
+        <Faq />
         <Contact />
       </main>
       <Footer />

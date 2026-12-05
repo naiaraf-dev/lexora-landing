@@ -11,6 +11,7 @@ const links = [
   { href: '#seguridad', label: 'Seguridad' },
   { href: '#futuro', label: 'Lo que viene' },
   { href: '#planes', label: 'Planes' },
+  { href: '#faq', label: 'Preguntas' },
 ]
 
 export function Nav() {

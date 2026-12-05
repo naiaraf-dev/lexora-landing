@@ -1,53 +1,41 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Download, KeyRound } from 'lucide-react'
-import { seguridad } from '@/lib/data'
+import { logSeguridad, seguridad } from '@/lib/data'
+import { useCiclo } from '@/lib/useCiclo'
 import { Reveal, SectionHeader, trackSpotlight } from './ui'
 
-type Evento = { quien: string; accion: string; objeto: string; tipo: 'alta' | 'cambio' | 'baja' | 'acceso' }
+type Accion = (typeof logSeguridad)[number]['accion']
 
-const eventos: Evento[] = [
-  { quien: 'M. López', accion: 'Alta de expediente', objeto: 'EXP-1042/2026', tipo: 'alta' },
-  { quien: 'J. Ruiz', accion: 'Subió documento', objeto: 'Sentencia de Cámara.pdf', tipo: 'alta' },
-  { quien: 'M. López', accion: 'Cambio de estado', objeto: 'EXP-0987/2025', tipo: 'cambio' },
-  { quien: 'A. Paz', accion: 'Inicio de sesión', objeto: 'Usuario autenticado', tipo: 'acceso' },
-  { quien: 'J. Ruiz', accion: 'Registró pago', objeto: 'Previsión #318', tipo: 'cambio' },
-  { quien: 'A. Paz', accion: 'Baja de tarea', objeto: 'Contestar traslado', tipo: 'baja' },
-  { quien: 'M. López', accion: 'Editó cliente', objeto: 'Logística Pampa Sur', tipo: 'cambio' },
-]
-
-const color: Record<Evento['tipo'], string> = {
-  alta: 'bg-emerald-400/10 text-emerald-300',
-  cambio: 'bg-brand-400/10 text-brand-300',
-  baja: 'bg-rose-400/10 text-rose-300',
-  acceso: 'bg-sky-400/10 text-sky-300',
+// mismos colores que las acciones en la pantalla del log de Lexora
+const color: Record<Accion, string> = {
+  Alta: 'bg-emerald-400/10 text-emerald-300',
+  Edición: 'bg-brand-400/10 text-brand-300',
+  Eliminación: 'bg-rose-400/10 text-rose-300',
 }
-const etiqueta: Record<Evento['tipo'], string> = { alta: 'Alta', cambio: 'Cambio', baja: 'Baja', acceso: 'Acceso' }
 
 const hora = (min: number) => (min <= 1 ? 'recién' : `hace ${min} min`)
 
+// un paso por evento: entra uno nuevo cada 2,6 s, solo con el log en pantalla y sin reduced motion
+const DUR_LOG = logSeguridad.map(() => 2600)
+
 function AuditLog() {
-  const [inicio, setInicio] = useState(0)
-  useEffect(() => {
-    const t = setInterval(() => setInicio((i) => (i + 1) % eventos.length), 2600)
-    return () => clearInterval(t)
-  }, [])
-  const visibles = Array.from({ length: 5 }, (_, k) => ({ ...eventos[(inicio + k) % eventos.length], key: inicio + k, min: k * 6 + 1 }))
+  const { ref, paso: inicio } = useCiclo<HTMLDivElement>(DUR_LOG, 0)
+  const visibles = Array.from({ length: 5 }, (_, k) => ({ ...logSeguridad[(inicio + k) % logSeguridad.length], key: inicio + k, min: k * 6 + 1 }))
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-ink-900/80 p-2 shadow-2xl shadow-black/40">
+    <div ref={ref} className="rounded-2xl border border-white/10 bg-ink-900/80 p-2 shadow-2xl shadow-black/40">
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
             <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
           </span>
           <span className="text-sm font-medium text-white">Log de seguridad</span>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-400">
-          <Download className="size-3.5" /> Exportar
+          <Download className="size-3.5" /> Exportar a Excel
         </span>
       </div>
       <ul className="space-y-1.5">
@@ -60,16 +48,16 @@ function AuditLog() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.45 }}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-white/[0.03] px-4 py-3"
+              className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-3 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:px-4"
             >
-              <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${color[e.tipo]}`}>{etiqueta[e.tipo]}</span>
+              <span className={`w-fit rounded-md px-2 py-0.5 text-[11px] font-semibold ${color[e.accion]}`}>{e.accion}</span>
               <div className="min-w-0">
-                <p className="truncate text-sm text-white">{e.accion}</p>
+                <p className="truncate text-sm text-white">{e.descripcion}</p>
                 <p className="truncate text-xs text-slate-500">
-                  {e.quien} · {e.objeto}
+                  {e.usuario} · {e.modulo} · IP {e.ip}
                 </p>
               </div>
-              <span className="text-xs tabular-nums text-slate-500">{hora(e.min)}</span>
+              <span className="hidden text-xs tabular-nums text-slate-500 sm:block">{hora(e.min)}</span>
             </motion.li>
           ))}
         </AnimatePresence>

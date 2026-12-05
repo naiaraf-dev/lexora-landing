@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { modulos } from '@/lib/data'
 import { SectionHeader, trackSpotlight } from './ui'
+import { ModuloAnim } from './ModuloAnim'
 
 export function Modules({ onDemo }: { onDemo: (id: string) => void }) {
   return (
@@ -31,18 +32,24 @@ export function Modules({ onDemo }: { onDemo: (id: string) => void }) {
                   m.grande ? 'sm:col-span-2' : ''
                 } ${m.demo ? 'cursor-pointer' : ''}`}
               >
-                <div className="flex items-start justify-between">
-                  <span className="grid size-11 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-300">
-                    <m.icono className="size-5" />
+                {m.anim ? (
+                  <ModuloAnim tipo={m.anim} />
+                ) : (
+                  <span className="grid size-11 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-300 transition duration-300 group-hover:border-brand-400/40 group-hover:bg-brand-500/20">
+                    <m.icono className="size-5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transform-none" />
                   </span>
-                  {m.demo && (
-                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 transition group-hover:text-brand-300">
-                      Ver demo <ArrowUpRight className="size-3.5" />
-                    </span>
-                  )}
+                )}
+                <div className="mt-auto pt-6">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="font-display text-lg font-semibold text-white">{m.titulo}</h3>
+                    {m.demo && (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-slate-500 transition group-hover:text-brand-300">
+                        Ver demo <ArrowUpRight className="size-3.5" />
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-400">{m.texto}</p>
                 </div>
-                <h3 className="mt-8 font-display text-lg font-semibold text-white">{m.titulo}</h3>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-400">{m.texto}</p>
               </Comp>
             )
           })}
