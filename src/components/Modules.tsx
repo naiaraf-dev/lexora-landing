@@ -1,0 +1,53 @@
+'use client'
+
+import { motion } from 'motion/react'
+import { ArrowUpRight } from 'lucide-react'
+import { modulos } from '@/lib/data'
+import { SectionHeader, trackSpotlight } from './ui'
+
+export function Modules({ onDemo }: { onDemo: (id: string) => void }) {
+  return (
+    <section id="modulos" className="relative px-4 py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
+        <SectionHeader
+          eyebrow="Módulos"
+          title="Todo lo que necesita un estudio, conectado."
+          text="Cada módulo comparte la misma causa: lo que cargás en uno aparece en los demás. Tocá una tarjeta para ver su demo."
+        />
+
+        <div className="mt-12 grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
+          {modulos.map((m, i) => {
+            const Comp = m.demo ? motion.button : motion.div
+            return (
+              <Comp
+                key={m.titulo}
+                {...(m.demo ? { onClick: () => onDemo(m.demo!), type: 'button' as const } : {})}
+                onMouseMove={trackSpotlight}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.6, delay: (i % 3) * 0.08 }}
+                className={`spotlight group flex flex-col rounded-2xl border border-white/10 bg-ink-850/60 p-6 text-left transition hover:border-brand-400/40 ${
+                  m.grande ? 'sm:col-span-2' : ''
+                } ${m.demo ? 'cursor-pointer' : ''}`}
+              >
+                <div className="flex items-start justify-between">
+                  <span className="grid size-11 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-300">
+                    <m.icono className="size-5" />
+                  </span>
+                  {m.demo && (
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 transition group-hover:text-brand-300">
+                      Ver demo <ArrowUpRight className="size-3.5" />
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-8 font-display text-lg font-semibold text-white">{m.titulo}</h3>
+                <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-400">{m.texto}</p>
+              </Comp>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
