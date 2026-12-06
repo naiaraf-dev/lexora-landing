@@ -1,9 +1,13 @@
 'use server'
 
+import { createElement } from 'react'
 import { headers } from 'next/headers'
 import { Resend } from 'resend'
 import { perfiles } from '@/lib/config'
 import { contactoSchema, type ContactoInput, type ContactoState } from '@/lib/contacto.schema'
+import PedidoDemo, { textoPedidoDemo, type PedidoDemoProps } from '@/emails/PedidoDemo'
+import ConfirmacionDemo, { ASUNTO_CONFIRMACION, nombreDePila, textoConfirmacionDemo } from '@/emails/ConfirmacionDemo'
+import { urlSitio } from '@/emails/_compartido/Marco'
 
 // Límite simple por IP: 5 pedidos cada 10 minutos.
 // Vive en memoria de cada instancia; para tráfico real conviene Upstash/Redis.
@@ -25,33 +29,40 @@ function limitado(ip: string) {
   return recientes.length > MAXIMO
 }
 
-const escapar = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+function propsPedido(d: ContactoInput, recibido: Date): PedidoDemoProps {
+  return {
+    nombre: d.nombre,
+    email: d.email,
+    organizacion: d.organizacion || undefined,
+    perfil: perfiles.find((p) => p.valor === d.perfil)?.label ?? d.perfil,
+    equipo: d.tamano,
+    mensaje: d.mensaje || undefined,
+    recibido: recibido.toISOString(),
+    sitio: urlSitio(),
+  }
+}
 
-function cuerpoMail(d: ContactoInput) {
-  const perfil = perfiles.find((p) => p.valor === d.perfil)?.label ?? d.perfil
-  const filas: [string, string][] = [
-    ['Nombre', d.nombre],
-    ['Email', d.email],
-    ['Organización', d.organizacion || '—'],
-    ['Perfil', perfil],
-    ['Equipo', d.tamano],
-    ['Mensaje', d.mensaje || '—'],
-  ]
-  const html = `
-    <div style="font-family:system-ui,sans-serif;max-width:560px">
-      <h2 style="color:#0e1731">Nuevo pedido de demo · Lexora</h2>
-      <table style="border-collapse:collapse;width:100%">
-        ${filas
-          .map(
-            ([k, v]) =>
-              `<tr><td style="padding:8px 12px;color:#64748b;vertical-align:top;white-space:nowrap">${k}</td><td style="padding:8px 12px;color:#0f172a;white-space:pre-wrap">${escapar(v)}</td></tr>`,
-          )
-          .join('')}
-      </table>
-    </div>`
-  const text = filas.map(([k, v]) => `${k}: ${v}`).join('\n')
-  return { html, text }
+/**
+ * Respuesta automática al interesado. Solo con AUTO_REPLY_ENABLED=true y después de enviar el mail interno.
+ * Si falla, el pedido ya está enviado: no se muestra error, solo se registra.
+ */
+async function responderAlInteresado(resend: Resend, d: ContactoInput, equipo: string[]) {
+  if (process.env.AUTO_REPLY_ENABLED !== 'true') return
+  try {
+    // solo el nombre de pila: el mail no repite nada más de lo que escribió la persona
+    const props = { nombre: nombreDePila(d.nombre), sitio: urlSitio() }
+    const { error } = await resend.emails.send({
+      from: process.env.AUTO_REPLY_FROM || process.env.CONTACT_FROM_EMAIL || 'Lexora <onboarding@resend.dev>',
+      to: d.email,
+      replyTo: equipo,
+      subject: ASUNTO_CONFIRMACION,
+      react: createElement(ConfirmacionDemo, props),
+      text: textoConfirmacionDemo(props),
+    })
+    if (error) throw new Error(error.message)
+  } catch (e) {
+    console.error('[contacto] Error en la respuesta automática (el pedido sí se envió):', e)
+  }
 }
 
 export async function enviarContacto(_prev: ContactoState, formData: FormData): Promise<ContactoState> {
@@ -100,16 +111,18 @@ export async function enviarContacto(_prev: ContactoState, formData: FormData): 
 
   try {
     const resend = new Resend(apiKey)
-    const { html, text } = cuerpoMail(datos)
+    const equipo = destino.split(',').map((s) => s.trim()).filter(Boolean)
+    const props = propsPedido(datos, new Date())
     const { error } = await resend.emails.send({
       from: remitente,
-      to: destino.split(',').map((s) => s.trim()),
+      to: equipo,
       replyTo: datos.email,
       subject: `Pedido de demo: ${datos.nombre}${datos.organizacion ? ` (${datos.organizacion})` : ''}`,
-      html,
-      text,
+      react: createElement(PedidoDemo, props),
+      text: textoPedidoDemo(props),
     })
     if (error) throw new Error(error.message)
+    await responderAlInteresado(resend, datos, equipo)
     return { status: 'ok' }
   } catch (e) {
     console.error('[contacto] Error al enviar:', e)
