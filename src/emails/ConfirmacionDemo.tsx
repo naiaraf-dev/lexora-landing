@@ -24,10 +24,13 @@ export function nombreDePila(nombre: string) {
 // solo letras de cualquier idioma (tildes, ñ, ü…), apóstrofo (recto o tipográfico) y guion
 const SOLO_LETRAS = /^[\p{L}'’-]+$/u
 
-/** "Hola, Ana," o, si el nombre trae algo que no sean letras (links, etiquetas, números), "Hola," a secas. */
+/**
+ * Saludo sin puntuación final: "Hola, Ana", o "Hola" a secas si el nombre trae algo que no sean letras
+ * (links, etiquetas, números). El título lo usa tal cual y el texto plano le agrega ":".
+ */
 export function saludo(nombre: string) {
   const limpio = nombre.normalize('NFC')
-  return SOLO_LETRAS.test(limpio) ? `Hola, ${limpio},` : 'Hola,'
+  return SOLO_LETRAS.test(limpio) ? `Hola, ${limpio}` : 'Hola'
 }
 
 const parrafos = [
@@ -36,7 +39,7 @@ const parrafos = [
 ]
 
 export function textoConfirmacionDemo({ nombre, sitio }: ConfirmacionDemoProps) {
-  return [saludo(nombre), '', ...parrafos.flatMap((p) => [p, '']), 'Equipo Lexora', sitio].join('\n')
+  return [`${saludo(nombre)}:`, '', ...parrafos.flatMap((p) => [p, '']), 'Equipo Lexora', sitio].join('\n')
 }
 
 const estiloParrafo = { color: colores.texto, fontSize: '15px', lineHeight: '24px', margin: '0 0 16px' }
