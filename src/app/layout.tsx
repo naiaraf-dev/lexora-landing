@@ -2,14 +2,13 @@ import type { Metadata, Viewport } from 'next'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/sora'
 import './globals.css'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+import { urlSitio } from '@/lib/sitio'
 
 const descripcion =
   'Gestión de expedientes judiciales para abogados, estudios jurídicos y áreas legales: clientes, causas, estados y tareas, previsión y pago de sentencia, y Litis, el asistente con IA.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(urlSitio),
   title: {
     default: 'Lexora · La causa completa, en un solo lugar',
     template: '%s · Lexora',

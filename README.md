@@ -24,7 +24,7 @@ Landing de venta de **Lexora**, un sistema de gestión de expedientes judiciales
   - honeypot contra bots;
   - límite de 5 pedidos cada 10 minutos por IP. La IP se usa solo para eso y se descarta al vencer la ventana.
 
-  El mail se envía con Resend y lleva como *reply-to* el mail de quien lo pidió.
+  El mail al equipo se arma con React Email (`src/emails/`), con versión HTML y de texto plano, y lleva como *reply-to* el mail de quien lo pidió. Opcionalmente (`AUTO_REPLY_ENABLED=true`), quien pide la demo recibe una confirmación con un texto fijo, que no repite nada de lo que escribió salvo su nombre de pila.
 - **Datos de ejemplo en una sola fuente.** Todos los textos y datos de ejemplo viven en `src/lib/data.ts`. Son ficticios pero coherentes entre sí: hay una "biblia" con dos causas laborales (números, fechas, estados, tareas, documentos, novedades, pagos y log) que siguen las reglas reales del sistema. Las secciones leen de ahí, así que la misma causa se ve igual en toda la página.
 - **Páginas estáticas.** `/` y `/privacidad` se prerenderizan en el build, con Cache Components activado. El año del copyright se fija también en el build: no hay fechas calculadas en el render.
 - **Sin cookies.** El sitio no setea cookies ni usa analítica o publicidad.
@@ -55,6 +55,7 @@ Cada cambio se verifica con este protocolo:
 | Motion | 15.0.1 |
 | Zod | 4.6.7 |
 | Resend | 6.42.0 |
+| React Email (`@react-email/components`) | 1.0.12 |
 | Lucide React | 1.87.0 |
 | ESLint (`eslint-config-next`) | 10 |
 
@@ -80,6 +81,7 @@ Sin `RESEND_API_KEY`, en desarrollo el formulario responde bien y muestra el ped
 | `npm run build` | Build de producción (prerenderiza las páginas) |
 | `npm run start` | Sirve el build de producción |
 | `npm run lint` | ESLint |
+| `npm run email:dev` | Vista previa de los mails en http://localhost:3030 |
 
 ## Estructura
 
@@ -99,6 +101,7 @@ src/
     ├── contacto.schema.ts    Validación con Zod
     ├── useScrollFx.ts        Condición compartida de los efectos de scroll
     └── useCiclo.ts           Ciclos de animación que se pausan fuera de pantalla
+src/emails/                   Mails con React Email: pedido al equipo y confirmación al interesado
 public/media/                 Videos y portadas de las demos, logos
 ```
 
@@ -114,6 +117,8 @@ Los nombres y ejemplos están en [`.env.example`](.env.example). Los valores rea
 | `CONTACT_FROM_EMAIL` | Remitente del mail, de un dominio verificado en Resend | Recomendada |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Mail de contacto visible en la página | No |
 | `NEXT_PUBLIC_LINKEDIN_URL` | Perfil de LinkedIn visible en contacto y en el pie | No |
+| `AUTO_REPLY_ENABLED` | `true` activa la respuesta automática al interesado. Por defecto, `false` | No |
+| `AUTO_REPLY_FROM` | Remitente de la respuesta automática. Si está vacía, se usa `CONTACT_FROM_EMAIL` | No |
 
 ## Deploy en Vercel
 
