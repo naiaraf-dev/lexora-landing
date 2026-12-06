@@ -1,5 +1,6 @@
 import { Button, Heading, Text } from '@react-email/components'
-import { Marco, colores, urlSitio } from './_compartido/Marco'
+import { urlSitio } from '@/lib/sitio'
+import { Marco, colores } from './_compartido/Marco'
 
 /**
  * Mail interno con cada pedido de demo (lo recibe el equipo en CONTACT_TO_EMAIL).
@@ -60,6 +61,12 @@ export function textoPedidoDemo(d: PedidoDemoProps) {
   ].join('\n')
 }
 
+/** Texto que muestra la bandeja junto al asunto: "Nombre · Perfil · Equipo", hasta 90 caracteres. */
+export function vistaPreviaPedido({ nombre, perfil, equipo }: Pick<PedidoDemoProps, 'nombre' | 'perfil' | 'equipo'>) {
+  const texto = [nombre, perfil, equipo].join(' · ')
+  return texto.length > 90 ? `${texto.slice(0, 89).trimEnd()}…` : texto
+}
+
 export default function PedidoDemo(props: PedidoDemoProps) {
   const filas = filasPedido(props)
   const mailto = `mailto:${props.email}?subject=${encodeURIComponent(ASUNTO_RESPUESTA)}`
@@ -67,7 +74,7 @@ export default function PedidoDemo(props: PedidoDemoProps) {
   return (
     <Marco
       sitio={props.sitio}
-      vistaPrevia={`${props.nombre} pidió una demo de Lexora`}
+      vistaPrevia={vistaPreviaPedido(props)}
       pie={`Pedido recibido el ${fechaArgentina(props.recibido)} (hora de Argentina) desde el formulario de la landing.`}
     >
       <Heading as="h1" className="lx-texto" style={{ color: colores.texto, fontSize: '22px', lineHeight: '30px', fontWeight: 700, margin: '0 0 20px' }}>
@@ -147,5 +154,5 @@ PedidoDemo.PreviewProps = {
   equipo: '2 a 5 personas',
   mensaje: 'Hola, somos un estudio laboralista y queremos ver cómo funciona la previsión y el pago de sentencia.\nGracias.',
   recibido: '2026-12-05T17:32:00.000Z',
-  sitio: urlSitio(),
+  sitio: urlSitio,
 } satisfies PedidoDemoProps

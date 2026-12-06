@@ -1,5 +1,6 @@
 import { Heading, Link, Text } from '@react-email/components'
-import { Marco, colores, urlSitio } from './_compartido/Marco'
+import { textoUrl, urlSitio } from '@/lib/sitio'
+import { Marco, colores } from './_compartido/Marco'
 
 /**
  * Respuesta automática a quien pidió la demo (solo con AUTO_REPLY_ENABLED=true).
@@ -8,7 +9,7 @@ import { Marco, colores, urlSitio } from './_compartido/Marco'
  */
 
 export type ConfirmacionDemoProps = {
-  /** nombre de pila ya recortado con nombreDePila() */
+  /** nombre de pila ya recortado con nombreDePila(); igual se valida al armar el saludo */
   nombre: string
   sitio: string
 }
@@ -17,7 +18,16 @@ export const ASUNTO_CONFIRMACION = 'Recibimos tu pedido de demo de Lexora'
 
 /** Primera palabra del nombre, máximo 30 caracteres. */
 export function nombreDePila(nombre: string) {
-  return (nombre.trim().split(/\s+/)[0] ?? '').slice(0, 30)
+  return (nombre.normalize('NFC').trim().split(/\s+/)[0] ?? '').slice(0, 30)
+}
+
+// solo letras de cualquier idioma (tildes, ñ, ü…), apóstrofo (recto o tipográfico) y guion
+const SOLO_LETRAS = /^[\p{L}'’-]+$/u
+
+/** "Hola, Ana," o, si el nombre trae algo que no sean letras (links, etiquetas, números), "Hola," a secas. */
+export function saludo(nombre: string) {
+  const limpio = nombre.normalize('NFC')
+  return SOLO_LETRAS.test(limpio) ? `Hola, ${limpio},` : 'Hola,'
 }
 
 const parrafos = [
@@ -26,7 +36,7 @@ const parrafos = [
 ]
 
 export function textoConfirmacionDemo({ nombre, sitio }: ConfirmacionDemoProps) {
-  return [`Hola${nombre ? `, ${nombre}` : ''}:`, '', ...parrafos.flatMap((p) => [p, '']), 'Equipo Lexora', sitio].join('\n')
+  return [saludo(nombre), '', ...parrafos.flatMap((p) => [p, '']), 'Equipo Lexora', sitio].join('\n')
 }
 
 const estiloParrafo = { color: colores.texto, fontSize: '15px', lineHeight: '24px', margin: '0 0 16px' }
@@ -35,11 +45,11 @@ export default function ConfirmacionDemo({ nombre, sitio }: ConfirmacionDemoProp
   return (
     <Marco
       sitio={sitio}
-      vistaPrevia="Te escribimos a la brevedad para coordinar la demo."
+      vistaPrevia="Te escribimos a la brevedad para coordinar el día y el horario de tu demo."
       pie="Recibiste este mail porque pediste una demo en el sitio de Lexora."
     >
       <Heading as="h1" className="lx-texto" style={{ color: colores.texto, fontSize: '22px', lineHeight: '30px', fontWeight: 700, margin: '0 0 20px' }}>
-        Hola{nombre ? `, ${nombre}` : ''}
+        {saludo(nombre)}
       </Heading>
       {parrafos.map((p) => (
         <Text key={p} className="lx-texto" style={estiloParrafo}>
@@ -50,7 +60,7 @@ export default function ConfirmacionDemo({ nombre, sitio }: ConfirmacionDemoProp
         Equipo Lexora
         <br />
         <Link href={sitio} className="lx-link" style={{ color: colores.marca, textDecoration: 'underline' }}>
-          {sitio.replace(/^https?:\/\//, '')}
+          {textoUrl(sitio)}
         </Link>
       </Text>
     </Marco>
@@ -60,5 +70,5 @@ export default function ConfirmacionDemo({ nombre, sitio }: ConfirmacionDemoProp
 // Datos ficticios, solo para la vista previa (npm run email:dev)
 ConfirmacionDemo.PreviewProps = {
   nombre: 'Ana',
-  sitio: urlSitio(),
+  sitio: urlSitio,
 } satisfies ConfirmacionDemoProps

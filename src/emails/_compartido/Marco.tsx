@@ -39,11 +39,6 @@ const modoOscuro = `
   [data-ogsc] .lx-suave { color: #94a3b8 !important; }
 `
 
-/** URL pública del sitio, sin barra final. Si no está configurada, la del sitio publicado (así el logo carga en Gmail). */
-export function urlSitio(valor = process.env.NEXT_PUBLIC_SITE_URL) {
-  return (valor || 'https://lexora-sistema.vercel.app').replace(/\/+$/, '')
-}
-
 export function Marco({
   sitio,
   vistaPrevia,

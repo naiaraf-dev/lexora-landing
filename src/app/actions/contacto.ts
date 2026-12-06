@@ -7,7 +7,7 @@ import { perfiles } from '@/lib/config'
 import { contactoSchema, type ContactoInput, type ContactoState } from '@/lib/contacto.schema'
 import PedidoDemo, { textoPedidoDemo, type PedidoDemoProps } from '@/emails/PedidoDemo'
 import ConfirmacionDemo, { ASUNTO_CONFIRMACION, nombreDePila, textoConfirmacionDemo } from '@/emails/ConfirmacionDemo'
-import { urlSitio } from '@/emails/_compartido/Marco'
+import { urlSitio } from '@/lib/sitio'
 
 // Límite simple por IP: 5 pedidos cada 10 minutos.
 // Vive en memoria de cada instancia; para tráfico real conviene Upstash/Redis.
@@ -38,7 +38,7 @@ function propsPedido(d: ContactoInput, recibido: Date): PedidoDemoProps {
     equipo: d.tamano,
     mensaje: d.mensaje || undefined,
     recibido: recibido.toISOString(),
-    sitio: urlSitio(),
+    sitio: urlSitio,
   }
 }
 
@@ -50,7 +50,7 @@ async function responderAlInteresado(resend: Resend, d: ContactoInput, equipo: s
   if (process.env.AUTO_REPLY_ENABLED !== 'true') return
   try {
     // solo el nombre de pila: el mail no repite nada más de lo que escribió la persona
-    const props = { nombre: nombreDePila(d.nombre), sitio: urlSitio() }
+    const props = { nombre: nombreDePila(d.nombre), sitio: urlSitio }
     const { error } = await resend.emails.send({
       from: process.env.AUTO_REPLY_FROM || process.env.CONTACT_FROM_EMAIL || 'Lexora <onboarding@resend.dev>',
       to: d.email,
